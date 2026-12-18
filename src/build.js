@@ -262,6 +262,28 @@ function connect4Section(state) {
   };
 }
 
+// The poke row: the count and a button that opens a prefilled new issue. The link
+// carries only the title the issue workflow accepts.
+function pokeSection(state) {
+  validateState(state);
+  const login = encodeURIComponent(config.login);
+  const svgs = renderLinkPill(copy.poke.button.label, copy.poke.button.color);
+  const href = `https://github.com/${login}/${login}/issues/new?title=${encodeURIComponent('poke')}`;
+  const [before, after] = copy.poke.text.split('{count}');
+  return {
+    body: [
+      `<!-- v:${hashOf(svgs.light, svgs.dark)} -->`,
+      '<table>',
+      '<tr>',
+      `<td>${text(before)} <b>${state.pokes}</b> ${text(after)}</td>`,
+      `<td align="right"><a href="${esc(href)}">${picture('poke', svgs)}</a></td>`,
+      '</tr>',
+      '</table>',
+    ].join('\n'),
+    assets: { 'poke.light.svg': svgs.light, 'poke.dark.svg': svgs.dark },
+  };
+}
+
 // Resolves to the section, or to null when its source failed.
 async function settle(promise) {
   try {
@@ -279,6 +301,7 @@ export async function build({ fetch: doFetch, now, readme, token, state }) {
     language: await settle(Promise.resolve().then(() => languageSection(now))),
     // Without a usable state the block keeps whatever it showed before.
     connect4: state === undefined ? null : await settle(Promise.resolve().then(() => connect4Section(state))),
+    poke: state === undefined ? null : await settle(Promise.resolve().then(() => pokeSection(state))),
   };
   const [tiles, writing, shipped, quote] = await Promise.all([
     settle(tilesSection(indexPromise, doFetch, token)),
@@ -307,7 +330,9 @@ export async function build({ fetch: doFetch, now, readme, token, state }) {
 
 const ASSET_NAME = /^[a-z0-9-]+\.(?:light|dark)\.svg$/;
 
-async function main() {
+// Reads the README and the interactive state, builds, and writes whatever changed.
+// A missing or invalid state file leaves the interactive blocks as they were.
+export async function runBuild({ now = new Date(), token } = {}) {
   const readme = readRepoText('README.md');
   let state;
   try {
@@ -315,7 +340,7 @@ async function main() {
   } catch {
     state = undefined;
   }
-  const result = await build({ fetch: fetchPublic, now: new Date(), readme, token: process.env.GITHUB_TOKEN, state });
+  const result = await build({ fetch: fetchPublic, now, readme, token, state });
   const names = Object.keys(result.assets);
   for (const name of names) {
     if (!ASSET_NAME.test(name)) throw new Error('bad asset name');
@@ -326,5 +351,5 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
+  await runBuild({ token: process.env.GITHUB_TOKEN });
 }

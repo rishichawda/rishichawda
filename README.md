@@ -96,10 +96,11 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:connect4:end -->
 
 <!-- auto:poke:start -->
+<!-- v:85ccb3bddcbe -->
 <table>
 <tr>
-<td>This README has been poked <b>[N]</b> times.</td>
-<td align="right"><b>Poke it</b></td>
+<td>This README has been poked <b>0</b> times.</td>
+<td align="right"><a href="https://github.com/rishichawda/rishichawda/issues/new?title=poke"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/poke.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/poke.light.svg"><img src="assets/poke.light.svg" width="73" alt="Poke it"></picture></a></td>
 </tr>
 </table>
 <!-- auto:poke:end -->
@@ -133,7 +134,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 09:08 UTC.</sub></p>
+<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 09:12 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:b19789e89b41 -->

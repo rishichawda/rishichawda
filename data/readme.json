@@ -125,5 +125,12 @@
       "moves": "{count} moves so far",
       "games": "{count} games finished"
     }
+  },
+  "poke": {
+    "text": "This README has been poked {count} times.",
+    "button": {
+      "label": "Poke it",
+      "color": "#3A3F47"
+    }
   }
 }

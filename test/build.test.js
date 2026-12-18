@@ -15,7 +15,7 @@ const root = join(here, '..');
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
 const config = JSON.parse(readFileSync(join(root, 'data', 'config.json'), 'utf8'));
 const AUTO_BLOCKS = ['tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
-  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4'];
+  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4', 'poke'];
 const COPY = JSON.parse(readFileSync(join(root, 'data', 'readme.json'), 'utf8'));
 // The committed README with every block this build fills emptied, so the tests
 // do not depend on whatever data the README was last built from.
@@ -102,7 +102,7 @@ test('fills every auto block', async () => {
     }
   }
   // Interactive blocks are left for later tasks and keep the board's placeholder.
-  for (const name of ['snake', 'poke']) {
+  for (const name of ['snake']) {
     assert.equal(block(out.readme, name), block(template, name));
   }
 });
@@ -430,4 +430,34 @@ test('the Connect Four block changes only when the state does', async () => {
 test('the Connect Four copy comes from data/readme.json, not the README template', () => {
   assert.ok(!template.includes(COPY.connect4.title));
   assert.ok(!template.includes(COPY.connect4.intro));
+});
+
+test('the poke block shows the count and a button to a prefilled poke issue', async () => {
+  const state = { ...structuredClone(STATE), pokes: 12 };
+  const out = await run({}, { state });
+  const poke = block(out.readme, 'poke');
+  assert.match(poke, /This README has been poked <b>12<\/b> times\./);
+  assert.match(
+    poke,
+    new RegExp(`<a href="https://github\\.com/${config.login}/${config.login}/issues/new\\?title=poke"><picture>`),
+  );
+  assert.doesNotMatch(poke, /body=/);
+  assert.ok(out.assets['poke.light.svg'] && out.assets['poke.dark.svg']);
+  assert.match(out.assets['poke.light.svg'], new RegExp(`<title>${COPY.poke.button.label}</title>`));
+});
+
+test('the poke block follows the state and stays put without one', async () => {
+  const first = await run({}, { state: { ...structuredClone(STATE), pokes: 3 } });
+  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: { ...structuredClone(STATE), pokes: 3 } });
+  assert.equal(again.changed, false);
+  const more = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: { ...structuredClone(STATE), pokes: 4 } });
+  assert.equal(more.changed, true);
+  assert.match(block(more.readme, 'poke'), /<b>4<\/b>/);
+  const none = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't' });
+  assert.equal(block(none.readme, 'poke'), block(first.readme, 'poke'));
+});
+
+test('the poke copy comes from data/readme.json, not the README template', () => {
+  assert.ok(!template.includes(COPY.poke.text.split('{count}')[0].trim()));
+  assert.ok(!template.includes(COPY.poke.button.label));
 });
