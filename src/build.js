@@ -25,6 +25,7 @@ import { renderConnect4 } from './render/connect4.js';
 import { renderListRow, renderShippedRow } from './render/rows.js';
 import { renderAsk, renderPoke } from './render/panels.js';
 import { renderSnake } from './render/snake.js';
+import { PAGE_WIDTH } from './render/theme.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
 const copy = JSON.parse(readRepoText('data', 'readme.json'));
@@ -129,6 +130,27 @@ function addAssets(assets, name, svgs) {
   assets[`${name}.dark.svg`] = svgs.dark;
 }
 
+// The README column is 838 px wide at most and shrinks on a smaller screen, and an image drawn
+// for 838 px is scaled down with it, text and all. So a block is drawn again at each width in
+// `layouts` (data/config.json) and the picture shows the one whose media query matches; the
+// first match wins. `render(width)` returns { light, dark }. All the files go into `assets`; the
+// result is the wide images and the sources for `themed`.
+function responsive(assets, name, render) {
+  const svgs = render(PAGE_WIDTH);
+  addAssets(assets, name, svgs);
+  const sources = config.layouts.map((layout) => {
+    const tier = `${name}-${layout.id}`;
+    addAssets(assets, tier, render(layout.width));
+    return { media: layout.media, name: tier };
+  });
+  return { svgs, sources };
+}
+
+const hashOfAssets = (assets) => {
+  const names = Object.keys(assets).sort();
+  return hashOf(...names, ...names.map((n) => assets[n]));
+};
+
 async function fetchText(doFetch, url) {
   const response = await doFetch(url);
   if (response.status !== 200) throw new Error('source error');
@@ -141,10 +163,8 @@ async function fetchText(doFetch, url) {
 // the `static` block so a renderer change still shows up as a README change.
 function staticSection() {
   const assets = {};
-  const banner = renderBanner();
-  const masthead = renderMasthead();
-  addAssets(assets, 'banner', banner);
-  addAssets(assets, 'masthead', masthead);
+  const banner = responsive(assets, 'banner', renderBanner);
+  const masthead = responsive(assets, 'masthead', renderMasthead);
   const linked = (item, name, svgs) => {
     const href = httpsUrl(item.href);
     if (!href) throw new Error('data link must be https');
@@ -156,20 +176,19 @@ function staticSection() {
     addAssets(assets, name, svgs);
     return linked(l, name, svgs);
   });
-  const ask = renderAsk({
+  const ask = responsive(assets, 'ask', (width) => renderAsk({
     title: copy.ask.title,
     text: copy.ask.text,
     chips: copy.ask.chips,
     button: copy.ask.button,
-  });
-  addAssets(assets, 'ask', ask);
+  }, width));
   const contact = httpsUrl(copy.ask.button.href);
   if (!contact) throw new Error('data link must be https');
   const blocks = {
-    banner: `<p align="center">${themed('banner', banner)}</p>`,
-    masthead: `<p>${themed('masthead', masthead)}</p>`,
+    banner: `<p align="center">${themed('banner', banner.svgs, { sources: banner.sources })}</p>`,
+    masthead: `<p>${themed('masthead', masthead.svgs, { sources: masthead.sources })}</p>`,
     links: `<p>${links.join('')}</p>`,
-    ask: `<p>${themed('ask', ask, { href: contact })}</p>`,
+    ask: `<p>${themed('ask', ask.svgs, { href: contact, sources: ask.sources })}</p>`,
   };
   for (const label of copy.labels) {
     addAssets(assets, `label-${label.id}`, renderLinkPill(label.label, label.color, copy.labelStyle));
@@ -208,10 +227,10 @@ function languageSection(now) {
 // Row images are named by position, so a list of fewer rows leaves old files
 // behind that nothing links to.
 function rowsBlock(prefix, rows, assets) {
-  return rows.map(({ svgs, href }, i) => {
+  return rows.map(({ render, href }, i) => {
     const name = `${prefix}-${i + 1}`;
-    addAssets(assets, name, svgs);
-    return themed(name, svgs, { top: true, href });
+    const { svgs, sources } = responsive(assets, name, render);
+    return themed(name, svgs, { top: true, href, sources });
   }).join('<br>\n');
 }
 
@@ -221,19 +240,18 @@ async function writingSection(doFetch) {
     .filter((item) => item.link);
   const newest = items.find((item) => item.kind === 'article');
   if (!newest) throw new Error('no article');
-  const card = renderCard(newest);
-  const assets = { 'card.light.svg': card.light, 'card.dark.svg': card.dark };
+  const assets = {};
+  const card = responsive(assets, 'card', (width) => renderCard(newest, width));
   const list = rowsBlock('writing', items
     .filter((item) => item !== newest)
     .slice(0, LIST_LENGTH)
     .map((item) => ({
       href: item.link,
-      svgs: renderListRow({ title: item.title, meta: `${item.kind}, ${shortDate(item.date)}` }),
+      render: (width) => renderListRow({ title: item.title, meta: `${item.kind}, ${shortDate(item.date)}` }, width),
     })), assets);
-  const names = Object.keys(assets).sort();
   const lines = [
-    `<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`,
-    `<p>${themed('card', card, { href: newest.link })}</p>`,
+    `<!-- v:${hashOfAssets(assets)} -->`,
+    `<p>${themed('card', card.svgs, { href: newest.link, sources: card.sources })}</p>`,
   ];
   if (list) lines.push(`<p>${list}</p>`);
   return { body: lines.join('\n'), assets };
@@ -245,15 +263,14 @@ async function shippedSection(doFetch) {
   const assets = {};
   const list = rowsBlock('shipped', repos.map((repo) => ({
     href: `https://github.com/${encodeURIComponent(config.login)}/${encodeURIComponent(repo.name)}`,
-    svgs: renderShippedRow({
+    render: (width) => renderShippedRow({
       name: repo.name,
       description: repo.description,
       meta: copy.pushed.replace('{date}', shortDate(repo.pushed)),
-    }),
+    }, width),
   })), assets);
-  const names = Object.keys(assets).sort();
   return {
-    body: [`<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`, `<p>${list}</p>`].join('\n'),
+    body: [`<!-- v:${hashOfAssets(assets)} -->`, `<p>${list}</p>`].join('\n'),
     assets,
   };
 }
@@ -266,10 +283,11 @@ async function loadIndex(doFetch) {
 
 async function tilesSection(indexPromise, doFetch, now) {
   const [index, contributions] = await Promise.all([indexPromise, fetchTotal(now, doFetch)]);
-  const tiles = renderTiles({ ...index, contributions });
+  const assets = {};
+  const tiles = responsive(assets, 'tiles', (width) => renderTiles({ ...index, contributions }, width));
   return {
-    body: [`<!-- v:${hashOf(tiles.light, tiles.dark)} -->`, `<p>${themed('tiles', tiles)}</p>`].join('\n'),
-    assets: { 'tiles.light.svg': tiles.light, 'tiles.dark.svg': tiles.dark },
+    body: [`<!-- v:${hashOfAssets(assets)} -->`, `<p>${themed('tiles', tiles.svgs, { sources: tiles.sources })}</p>`].join('\n'),
+    assets,
   };
 }
 
@@ -311,7 +329,7 @@ function connect4Section(state) {
   // Below the wide-screen width the README column is narrower than the one-row card, so the join
   // closes the board's card and the text becomes a card of its own under it.
   const narrow = `(max-width: ${config.connect4.narrowMaxWidth}px)`;
-  const phone = `(max-width: ${config.connect4.phoneMaxWidth}px)`;
+  const phone = config.layouts.find((layout) => layout.id === 'phone').media;
   const pieces = [themed('connect4-edge', card.edge, { top: true })];
   card.columns.forEach((svgs, i) => {
     const name = `connect4-col-${i + 1}`;
@@ -338,11 +356,17 @@ function pokeSection(state) {
   const login = encodeURIComponent(config.login);
   const [before, after] = copy.poke.text.split('{count}');
   const unit = pluralOf(state.pokes, copy.poke.unit);
-  const svgs = renderPoke({ before: before.trim(), count: state.pokes, after: after.replace('{unit}', unit).trim(), button: copy.poke.button });
+  const assets = {};
+  const poke = responsive(assets, 'poke', (width) => renderPoke({
+    before: before.trim(),
+    count: state.pokes,
+    after: after.replace('{unit}', unit).trim(),
+    button: copy.poke.button,
+  }, width));
   const href = `https://github.com/${login}/${login}/issues/new?title=${encodeURIComponent('poke')}`;
   return {
-    body: [`<!-- v:${hashOf(svgs.light, svgs.dark)} -->`, `<p>${themed('poke', svgs, { href })}</p>`].join('\n'),
-    assets: { 'poke.light.svg': svgs.light, 'poke.dark.svg': svgs.dark },
+    body: [`<!-- v:${hashOfAssets(assets)} -->`, `<p>${themed('poke', poke.svgs, { href, sources: poke.sources })}</p>`].join('\n'),
+    assets,
   };
 }
 

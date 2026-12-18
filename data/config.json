@@ -4,5 +4,9 @@
   "feedUrl": "https://rishikc.com/rss.xml",
   "indexUrl": "https://rishikc.com/api/search-index.json",
   "cutoffHour": 18,
-  "connect4": { "narrowMaxWidth": 1299, "phoneMaxWidth": 480 }
+  "connect4": { "narrowMaxWidth": 1299 },
+  "layouts": [
+    { "id": "phone", "width": 340, "media": "(max-width: 495px), (min-width: 768px) and (max-width: 795px)" },
+    { "id": "mid", "width": 560, "media": "(max-width: 1163px)" }
+  ]
 }

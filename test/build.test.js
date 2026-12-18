@@ -266,7 +266,9 @@ test('README has no third-party image host', async () => {
     // switch by screen width, and only to another self-hosted file.
     assert.doesNotMatch(text, /prefers-color-scheme/, 'themes switch by fragment');
     for (const [, media, srcset] of text.matchAll(/<source media="([^"]*)" srcset="([^"]*)">/g)) {
-      assert.match(media, /^\(max-width: \d+px\)$/, `source media ${media} is a screen width`);
+      const width = '\\((?:min|max)-width: \\d+px\\)';
+      const range = `${width}(?: and ${width})?`;
+      assert.match(media, new RegExp(`^${range}(?:, ${range})*$`), `source media ${media} is a list of screen widths`);
       assert.match(srcset, /^assets\/[a-z0-9-]+\.(light|dark)\.svg$/, `source ${srcset} is self-hosted`);
     }
     assert.doesNotMatch(text, /<source(?![^>]* media=)|<source[^>]* sizes=/, 'every source has a width media query');
@@ -301,11 +303,29 @@ test('renderLinkPill draws an escaped label on the given color, self-contained',
 
 test('every img width in the README matches its asset', async () => {
   const out = await run();
-  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+\.(?:light|dark)\.svg)#gh-(?:light|dark)-mode-only" width="(\d+)" height="(\d+)"/g)];
+  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+\.(?:light|dark)\.svg)#gh-(?:light|dark)-mode-only" width="(\d+)"(?: height="(\d+)")?/g)];
   assert.ok(imgs.length >= 40);
   for (const [, name, width, height] of imgs) {
     assert.equal(/<svg[^>]* width="(\d+)"/.exec(out.assets[name])?.[1], width, `${name} width`);
-    assert.equal(/<svg[^>]* height="(\d+)"/.exec(out.assets[name])?.[1], height, `${name} height`);
+    // An image in a picture has no height: the file that is shown has its own.
+    if (height) assert.equal(/<svg[^>]* height="(\d+)"/.exec(out.assets[name])?.[1], height, `${name} height`);
+  }
+});
+
+test('each block is drawn again for every screen width, and every source file is in the build', async () => {
+  const out = await run();
+  const names = ['banner', 'masthead', 'tiles', 'card', 'writing-1', 'shipped-1', 'poke', 'ask'];
+  assert.deepEqual(config.layouts.map((l) => l.id), ['phone', 'mid']);
+  for (const name of names) {
+    for (const theme of ['dark', 'light']) {
+      const sources = [...out.readme.matchAll(new RegExp(`<source media="([^"]*)" srcset="assets/${name}-(\\w+)\\.${theme}\\.svg">`, 'g'))];
+      assert.deepEqual(sources.map((m) => m[2]), config.layouts.map((l) => l.id), `${name} ${theme}: one source per layout, in order`);
+      sources.forEach(([, media, id]) => {
+        const layout = config.layouts.find((l) => l.id === id);
+        assert.equal(media, layout.media, `${name}-${id} media`);
+        assert.equal(/<svg[^>]* width="(\d+)"/.exec(out.assets[`${name}-${id}.${theme}.svg`])?.[1], String(layout.width), `${name}-${id} is drawn at its layout's width`);
+      });
+    }
   }
 });
 
@@ -363,8 +383,8 @@ test('the language block has no heading: the pill alone, then the code', async (
 
 test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {
   const out = await run();
-  assert.match(block(out.readme, 'banner'), /^\s*<p align="center"><img src="assets\/banner\.dark\.svg#gh-dark-mode-only" width="838" height="96"/);
-  assert.match(block(out.readme, 'masthead'), /<img src="assets\/masthead\.light\.svg#gh-light-mode-only" width="838" height="96"/);
+  assert.match(block(out.readme, 'banner'), /^\s*<p align="center"><a href="assets\/banner\.dark\.svg#gh-dark-mode-only"><picture>.*<img src="assets\/banner\.dark\.svg#gh-dark-mode-only" width="838" alt=/);
+  assert.match(block(out.readme, 'masthead'), /<img src="assets\/masthead\.light\.svg#gh-light-mode-only" width="838" alt=/);
   const ask = block(out.readme, 'ask');
   assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-dark-mode-only">`));
   assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-light-mode-only">`));
@@ -417,7 +437,7 @@ test('the Connect Four block is one line of images: edge, seven column links, jo
   // The join and the text are pictures that switch to a stacked layout on a narrower screen: a
   // picture carries no height, and its link (which GitHub's theme switch needs) is to the file.
   assert.match(card, /<a href="assets\/connect4-join\.dark\.svg#gh-dark-mode-only"><picture><source media="\(max-width: 1299px\)" srcset="assets\/connect4-join-narrow\.dark\.svg"><img src="assets\/connect4-join\.dark\.svg#gh-dark-mode-only" width="20" align="top" alt="Connect Four card"><\/picture><\/a>/);
-  assert.match(card, /<a href="assets\/connect4-text\.light\.svg#gh-light-mode-only"><picture><source media="\(max-width: 480px\)" srcset="assets\/connect4-text-phone\.light\.svg"><source media="\(max-width: 1299px\)" srcset="assets\/connect4-text-narrow\.light\.svg"><img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="588" align="top" alt="[^"]*"><\/picture><\/a><\/p>$/);
+  assert.match(card, /<a href="assets\/connect4-text\.light\.svg#gh-light-mode-only"><picture><source media="\(max-width: 495px\), \(min-width: 768px\) and \(max-width: 795px\)" srcset="assets\/connect4-text-phone\.light\.svg"><source media="\(max-width: 1299px\)" srcset="assets\/connect4-text-narrow\.light\.svg"><img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="588" align="top" alt="[^"]*"><\/picture><\/a><\/p>$/);
   assert.doesNotMatch([...card.matchAll(/<picture>.*?<\/picture>/g)].join(''), / height=/, 'no height on an image in a picture');
   const links = [...card.matchAll(/<a href="(https:[^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
   assert.equal(links.length, 7);
@@ -482,7 +502,8 @@ test('the poke block is one card image, linked to a prefilled poke issue, with t
   const out = await run({}, { state });
   const poke = block(out.readme, 'poke');
   for (const theme of ['dark', 'light']) {
-    assert.ok(poke.includes(`<a href="https://github.com/${config.login}/${config.login}/issues/new?title=poke#gh-${theme}-mode-only"><img src="assets/poke.${theme}.svg#gh-${theme}-mode-only" width="838" height="69"`));
+    assert.ok(poke.includes(`<a href="https://github.com/${config.login}/${config.login}/issues/new?title=poke#gh-${theme}-mode-only"><picture>`));
+    assert.ok(poke.includes(`<img src="assets/poke.${theme}.svg#gh-${theme}-mode-only" width="838" alt=`));
   }
   assert.doesNotMatch(poke, /body=/);
   assert.match(out.assets['poke.dark.svg'], /poked <tspan class="n">12<\/tspan> times\./);

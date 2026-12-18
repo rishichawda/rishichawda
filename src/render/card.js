@@ -3,21 +3,20 @@ import { esc } from './escape.js';
 import { fitLine, svgDoc, wrapLines } from './text.js';
 import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
-const WIDTH = PAGE_WIDTH;
-const PAD_X = 20;
 const PAD_Y = 18;
 const GAP = 6;
-const INNER = WIDTH - PAD_X * 2;
+// Under this width the card has less padding and the title and summary may take a line more.
+const PHONE = 400;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 // Each block: font size, line height, weight, and the most lines it may use.
 const BLOCKS = {
   eyebrow: { size: 12, lineHeight: 15, bold: false, lines: 1 },
-  title: { size: 19, lineHeight: 24.7, bold: true, lines: 2 },
-  summary: { size: 14, lineHeight: 21.7, bold: false, lines: 2 },
+  title: { size: 19, lineHeight: 24.7, bold: true, lines: 2, phoneLines: 3 },
+  summary: { size: 14, lineHeight: 21.7, bold: false, lines: 2, phoneLines: 3 },
   tags: { size: 13, lineHeight: 16, bold: false, lines: 1 },
 };
-const font = (b) => ({ width: INNER, size: b.size, bold: b.bold });
+const font = (b, inner) => ({ width: inner, size: b.size, bold: b.bold });
 
 function eyebrow(iso) {
   const d = new Date(iso);
@@ -25,12 +24,15 @@ function eyebrow(iso) {
   return `NEWEST ARTICLE, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 }
 
-function layout(a) {
+function layout(a, WIDTH) {
+  const phone = WIDTH < PHONE;
+  const inner = WIDTH - (phone ? 16 : 20) * 2;
+  const lines = (b) => (phone ? b.phoneLines ?? b.lines : b.lines);
   const text = {
     eyebrow: [eyebrow(a.date)],
-    title: wrapLines(a.title, font(BLOCKS.title), BLOCKS.title.lines),
-    summary: wrapLines(a.summary, font(BLOCKS.summary), BLOCKS.summary.lines),
-    tags: [fitLine(a.tags.join(' · '), font(BLOCKS.tags))].filter(Boolean),
+    title: wrapLines(a.title, font(BLOCKS.title, inner), lines(BLOCKS.title)),
+    summary: wrapLines(a.summary, font(BLOCKS.summary, inner), lines(BLOCKS.summary)),
+    tags: [fitLine(a.tags.join(' · '), font(BLOCKS.tags, inner))].filter(Boolean),
   };
   const out = [];
   let y = PAD_Y;
@@ -47,9 +49,10 @@ function layout(a) {
   return { lines: out, height: Math.ceil(y + PAD_Y) };
 }
 
-function render(a, theme) {
+function render(a, theme, WIDTH) {
   const c = THEMES[theme];
-  const { lines, height } = layout(a);
+  const PAD_X = WIDTH < PHONE ? 16 : 20;
+  const { lines, height } = layout(a, WIDTH);
   const style = [
     `text{font-family:${FONT_SANS}}`,
     `.eyebrow{font-size:12px;fill:${c.muted};letter-spacing:0.72px}`,
@@ -71,6 +74,6 @@ function render(a, theme) {
   });
 }
 
-export function renderCard(a) {
-  return { light: render(a, 'light'), dark: render(a, 'dark') };
+export function renderCard(a, width = PAGE_WIDTH) {
+  return { light: render(a, 'light', width), dark: render(a, 'dark', width) };
 }

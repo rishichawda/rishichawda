@@ -15,7 +15,6 @@ const ART = [
   '|_| \\_\\___|____/|_| |_|___|',
 ];
 
-const WIDTH = PAGE_WIDTH;
 const HEIGHT = 96;
 const FONT_SIZE = 13;
 const LINE_HEIGHT = 14.95;
@@ -32,7 +31,7 @@ const CENTER = n(50);
 const BLADE = [[50, 50], [50, 6], [88, 28]].map(([x, y]) => `${n(x)},${n(y)}`).join(' ');
 const APERTURE_TOP = (HEIGHT - SIZE) / 2;
 
-function render(theme) {
+function render(theme, WIDTH) {
   const c = THEMES[theme];
   const style = [
     `text{font-family:${FONT_MONO};font-size:${FONT_SIZE}px;fill:${c.accent};white-space:pre}`,
@@ -55,6 +54,6 @@ function render(theme) {
   return svgDoc({ width: WIDTH, height: HEIGHT, title: 'RISHI in ASCII art, and a camera aperture', style, body: art + aperture });
 }
 
-export function renderMasthead() {
-  return { light: render('light'), dark: render('dark') };
+export function renderMasthead(width = PAGE_WIDTH) {
+  return { light: render('light', width), dark: render('dark', width) };
 }
