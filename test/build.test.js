@@ -1,0 +1,364 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from '../src/build.js';
+import { renderLinkPill } from '../src/render/linkpill.js';
+import { replaceBlock } from '../src/markers.js';
+import { LANGUAGES, loadSnippet, pickLanguage } from '../src/language.js';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '..');
+const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
+const config = JSON.parse(readFileSync(join(root, 'data', 'config.json'), 'utf8'));
+const AUTO_BLOCKS = ['tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
+  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote'];
+const COPY = JSON.parse(readFileSync(join(root, 'data', 'readme.json'), 'utf8'));
+// The committed README with every block this build fills emptied, so the tests
+// do not depend on whatever data the README was last built from.
+const template = AUTO_BLOCKS.reduce(
+  (text, name) => replaceBlock(text, name, ''),
+  readFileSync(join(root, 'README.md'), 'utf8'),
+);
+
+const FEED = fixture('feed.xml');
+const INDEX = fixture('index.json');
+const REPOS = fixture('repos.json');
+const CONTRIB = JSON.parse(fixture('contrib.json'));
+const NOW = new Date('2026-12-18T06:00:00Z');
+
+// A fake fetch that serves the synthetic fixtures. `overrides` maps a key
+// (feed, index, repos, graphql) to a body string or to a status number.
+function fakeFetch(overrides = {}) {
+  const calls = [];
+  const fn = async (url, init = {}) => {
+    calls.push(url);
+    const respond = (key, body, type) => {
+      const value = key in overrides ? overrides[key] : body;
+      if (typeof value === 'number') return new Response('', { status: value });
+      return new Response(value, { status: 200, headers: { 'content-type': type } });
+    };
+    if (url === config.feedUrl) return respond('feed', FEED, 'application/rss+xml');
+    if (url === config.indexUrl) return respond('index', INDEX, 'application/json');
+    if (url.startsWith('https://api.github.com/users/')) return respond('repos', REPOS, 'application/json');
+    if (url === 'https://api.github.com/graphql') {
+      const { query, variables } = JSON.parse(init.body);
+      let body;
+      if (query.includes('createdAt')) body = CONTRIB.user;
+      else {
+        const year = new Date(variables.from).getUTCFullYear();
+        body = CONTRIB.years[year] ?? {
+          data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: 0 } } } },
+        };
+      }
+      return respond('graphql', JSON.stringify(body), 'application/json');
+    }
+    throw new Error('unexpected url in test');
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+function block(text, name) {
+  const start = `<!-- auto:${name}:start -->`;
+  const end = `<!-- auto:${name}:end -->`;
+  const a = text.indexOf(start);
+  const b = text.indexOf(end);
+  assert.ok(a !== -1 && b > a, `block ${name} present`);
+  return text.slice(a + start.length, b);
+}
+
+const run = (overrides = {}, extra = {}) =>
+  build({ fetch: fakeFetch(overrides), now: NOW, readme: template, token: 'synthetic-token', ...extra });
+
+test('fills every auto block', async () => {
+  const out = await run();
+  assert.equal(out.changed, true);
+  for (const name of AUTO_BLOCKS) {
+    assert.notEqual(block(out.readme, name).trim(), '', `${name} filled`);
+  }
+  assert.match(block(out.readme, 'writing'), /Newest pattern &amp; its &quot;quoted&quot; name/);
+  assert.match(block(out.readme, 'writing'), /href="https:\/\/rishikc\.com\/patterns\/newest-pattern\/"/);
+  assert.match(block(out.readme, 'writing'), /Cdata title &amp; more/);
+  assert.match(block(out.readme, 'writing'), /article, 1 Dec/);
+  assert.match(block(out.readme, 'writing'), /note, 29 Nov/);
+  assert.match(block(out.readme, 'writing'), /article, 2 Nov/);
+  assert.match(block(out.readme, 'shipped'), /href="https:\/\/github\.com\/rishichawda\/octo-user"/);
+  assert.match(block(out.readme, 'shipped'), /pushed 17 Dec/);
+  assert.match(block(out.readme, 'quote'), /Synthetic quote/);
+  const language = pickLanguage(NOW);
+  assert.match(block(out.readme, 'language'), new RegExp('```' + language.fence + '\\n'));
+  assert.ok(block(out.readme, 'language').includes(loadSnippet(language.id).trimEnd()));
+  assert.match(out.assets['tiles.dark.svg'], /3,531/);
+  for (const name of ['banner', 'ascii', 'aperture', 'tiles', 'card', 'language', 'link-website', 'chip-work', 'button-contact', 'label-auto', 'label-quote']) {
+    for (const theme of ['light', 'dark']) {
+      const key = `${name}.${theme}.svg`;
+      assert.ok(out.assets[key]?.startsWith('<svg'), `${key} produced`);
+      assert.ok(out.readme.includes(`assets/${key}`), `${key} referenced by the README`);
+    }
+  }
+  // Interactive blocks are left for later tasks and keep the board's placeholder.
+  for (const name of ['snake', 'connect4', 'poke']) {
+    assert.equal(block(out.readme, name), block(template, name));
+  }
+});
+
+test('every language entry has a fence', () => {
+  assert.ok(LANGUAGES.every((l) => typeof l.fence === 'string' && /^[a-z]+$/.test(l.fence)));
+  assert.equal(LANGUAGES.find((l) => l.id === 'chef').fence, 'ruby');
+  assert.equal(LANGUAGES.find((l) => l.id === 'arm64').fence, 'asm');
+});
+
+test('keeps the previous output when the feed fetch fails', async () => {
+  const first = await run();
+  const fetchDown = fakeFetch({ feed: 503 });
+  const second = await build({ fetch: fetchDown, now: NOW, readme: first.readme, token: 't' });
+  assert.equal(block(second.readme, 'writing'), block(first.readme, 'writing'));
+  assert.equal(second.assets['card.light.svg'], undefined);
+  assert.equal(second.assets['card.dark.svg'], undefined);
+  assert.equal(second.readme, first.readme);
+  assert.equal(second.changed, false);
+
+  const fetchThrows = fakeFetch();
+  const throwing = async (url, init) => {
+    if (url === config.feedUrl) throw new Error('network down');
+    return fetchThrows(url, init);
+  };
+  const third = await build({ fetch: throwing, now: NOW, readme: first.readme, token: 't' });
+  assert.equal(third.readme, first.readme);
+  assert.equal(third.changed, false);
+});
+
+test('a garbage feed or index body changes nothing', async () => {
+  const first = await run();
+  const second = await build({
+    fetch: fakeFetch({ feed: 'not xml at all', index: '{not json' }),
+    now: NOW,
+    readme: first.readme,
+    token: 't',
+  });
+  assert.equal(second.readme, first.readme);
+  assert.equal(second.changed, false);
+  assert.equal(second.assets['tiles.dark.svg'], undefined);
+});
+
+test('changed is false when nothing differs', async () => {
+  const first = await run();
+  const later = new Date('2026-12-18T21:30:00Z');
+  const second = await build({ fetch: fakeFetch(), now: later, readme: first.readme, token: 't' });
+  assert.equal(second.changed, false);
+  assert.equal(second.readme, first.readme);
+  assert.deepEqual(second.assets, first.assets);
+});
+
+test('per-section atomicity: contributions failure leaves tiles unchanged while writing still updates', async () => {
+  const first = await run();
+  const newerFeed = FEED.replace('Older essay about gardens', 'Renamed synthetic essay');
+  const second = await build({
+    fetch: fakeFetch({ feed: newerFeed, graphql: 502 }),
+    now: NOW,
+    readme: first.readme,
+    token: 't',
+  });
+  assert.equal(block(second.readme, 'tiles'), block(first.readme, 'tiles'));
+  assert.equal(second.assets['tiles.dark.svg'], undefined);
+  assert.match(block(second.readme, 'writing'), /Renamed synthetic essay/);
+  assert.equal(second.changed, true);
+
+  const noToken = await build({ fetch: fakeFetch(), now: NOW, readme: template });
+  assert.equal(block(noToken.readme, 'tiles'), block(template, 'tiles'));
+  assert.equal(noToken.assets['tiles.light.svg'], undefined);
+});
+
+test('last refreshed uses UTC', async () => {
+  // 23:30 UTC on 18 Dec is already 19 Dec in UTC+14 and 18 Dec in UTC-10.
+  const now = new Date('2026-12-18T23:30:00Z');
+  const out = await build({ fetch: fakeFetch(), now, readme: template, token: 't' });
+  assert.match(block(out.readme, 'refreshed'), /Last refreshed: 18 Dec 2026, 23:30 UTC\./);
+  assert.doesNotMatch(block(out.readme, 'refreshed'), /19 Dec/);
+
+  const script = [
+    "import { build } from './src/build.js';",
+    "const now = new Date('2026-12-18T23:30:00Z');",
+    'if (now.getDate() === now.getUTCDate()) throw new Error("TZ had no effect");',
+    "const res = await build({ fetch: async () => { throw new Error('offline'); }, now, readme: process.argv[1] });",
+    'console.log(JSON.stringify(res.readme));',
+  ].join('\n');
+  const stdout = execFileSync(process.execPath, ['--input-type=module', '-e', script, template], {
+    cwd: root,
+    env: { ...process.env, TZ: 'Pacific/Kiritimati' },
+    encoding: 'utf8',
+  });
+  const readme = JSON.parse(stdout);
+  assert.match(block(readme, 'refreshed'), /Last refreshed: 18 Dec 2026, 23:30 UTC\./);
+});
+
+test('output contains no text from outside the synthetic fixtures', async () => {
+  const out = await run();
+  const language = pickLanguage(NOW);
+  const allowed = [FEED, INDEX, REPOS, JSON.stringify(CONTRIB), readFileSync(join(root, 'data', 'readme.json'), 'utf8')]
+    .join(' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+  // Words the build itself adds: labels, units, dates and the language of the day.
+  const own = new Set(['article', 'note', 'pushed', 'Dec', 'Nov', 'UTC', 'Newest', 'At', 'a', 'glance', 'Language',
+    'of', 'the', 'day', ...language.label.split(/\s+/), 'essays', 'on', 'rishikc.com', 'books', 'shelf',
+    'photo', 'galleries', 'contributions', 'GitHub', 'github.com', 'https', 'rishichawda', 'assets', 'svg']);
+  for (const name of ['tiles', 'writing', 'shipped', 'quote']) {
+    const text = block(out.readme, name)
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(?:[^>"]|"[^"]*")*>/g, (tag) => ` ${[...tag.matchAll(/(?:alt|href)="([^"]*)"/g)].map((m) => m[1]).join(' ')} `)
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&');
+    for (const word of text.split(/[\s,:/()]+/).filter(Boolean)) {
+      if (/^\d+$/.test(word) || own.has(word)) continue;
+      if (/^(light|dark)\.svg$|\.svg$/.test(word)) continue;
+      assert.ok(allowed.includes(word), `block ${name} has "${word}" which is not in the fixtures`);
+    }
+  }
+  // The language block is the pill picture plus the snippet from data/languages, nothing else.
+  const lang = block(out.readme, 'language').split('\n').filter((l) => !/^<(?:!--|p>|h3>)/.test(l)).join('\n');
+  assert.equal(lang.trim(), ['```' + language.fence, loadSnippet(language.id).trimEnd(), '```'].join('\n'));
+});
+
+test('titles with markdown and HTML metacharacters are escaped', async () => {
+  const nasty = 'Evil [link](javascript:alert(1)) <img src=x onerror=1> & "q" \'s *b* _i_ `c`';
+  const feed = `<?xml version="1.0"?><rss><channel>
+    <item><title>${nasty.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>
+      <link>https://rishikc.com/articles/evil/?a=1&amp;b="2"</link><description>d</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate></item>
+    <item><title>Two
+
+paragraphs</title><link>https://rishikc.com/bits/two/</link><pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate></item>
+    <item><title>Bad scheme</title><link>javascript:alert(1)</link><pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate></item>
+    <item><title>Plain http</title><link>http://rishikc.com/articles/http/</link><pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate></item>
+  </channel></rss>`;
+  const repos = JSON.stringify([
+    { name: 'we ird', description: 'Desc <b>bold</b>\n\n# heading & [x](y)', fork: false, archived: false, private: false, pushed_at: '2026-12-17T00:00:00Z' },
+  ]);
+  const out = await build({ fetch: fakeFetch({ feed, repos }), now: NOW, readme: template, token: 't' });
+  const writing = block(out.readme, 'writing');
+  const shipped = block(out.readme, 'shipped');
+  for (const text of [writing, shipped]) {
+    assert.doesNotMatch(text, /<img src=x/);
+    assert.doesNotMatch(text, /<b>bold/);
+    assert.doesNotMatch(text, /\n\s*\n/, 'no blank line inside an HTML block');
+    assert.doesNotMatch(text, /\[link\]|\[x\]/, 'square brackets are entity-encoded');
+    assert.doesNotMatch(text, /href="(?!https:)/, 'every link is https');
+  }
+  assert.match(writing, /&lt;img src=x onerror=1&gt; &amp; &quot;q&quot;/);
+  assert.match(writing, /href="https:\/\/rishikc\.com\/articles\/evil\/\?a=1&amp;b=%222%22"/);
+  assert.match(writing, /Two paragraphs/);
+  assert.doesNotMatch(writing, /Bad scheme|Plain http/);
+  assert.match(shipped, /href="https:\/\/github\.com\/rishichawda\/we%20ird"/);
+  assert.match(shipped, /Desc &lt;b&gt;bold&lt;\/b&gt; # heading &amp; &#91;x&#93;\(y\)/);
+});
+
+const THIRD_PARTY = /img\.shields\.io|shields\.io|giphy\.com|githubusercontent\.com\/[^"]*\.(?:gif|png)|camo\.|vercel\.app|herokuapp\.com|readme-stats|komarev\.com|skillicons|capsule-render/i;
+
+test('README has no third-party image host', async () => {
+  const out = await run();
+  for (const text of [template, out.readme]) {
+    assert.doesNotMatch(text, THIRD_PARTY);
+    for (const [, src] of text.matchAll(/(?:src|srcset)="([^"]*)"/g)) {
+      assert.match(src, /^assets\/[a-z0-9-]+\.(?:light|dark)\.svg$/, `image ${src} is self-hosted`);
+    }
+  }
+});
+
+test('README markup stays within GitHub-allowed tags', async () => {
+  const out = await run();
+  // Code inside a fenced block is shown as text, so its angle brackets are not tags.
+  const withoutCode = (md) => md.replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$/gm, '');
+  for (const text of [template, withoutCode(out.readme)]) {
+    assert.doesNotMatch(text, /<style|style=|<iframe|<svg|<script|<object|<embed|<form|<input|<button/i);
+    const tags = new Set([...text.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)/g)].map((m) => m[1].toLowerCase()));
+    const allowed = new Set(['h3', 'picture', 'source', 'img', 'table', 'tr', 'td', 'p', 'sub', 'details', 'summary', 'a', 'b', 'em', 'br']);
+    for (const tag of tags) assert.ok(allowed.has(tag), `tag <${tag}> is allowed`);
+  }
+});
+
+test('renderLinkPill draws an escaped label on the given color, self-contained', () => {
+  const pill = renderLinkPill('A <b> & "c"', '#0077B5');
+  for (const svg of [pill.light, pill.dark]) {
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+" height="28" viewBox="0 0 \d+ 28" role="img"><title>A &lt;b&gt; &amp; &quot;c&quot;<\/title>/);
+    assert.match(svg, /fill="#0077B5"/);
+    assert.doesNotMatch(svg, /<b>|href=|url\(http|@import|<image/);
+  }
+  assert.throws(() => renderLinkPill('x', 'red'), /#RRGGBB/);
+  assert.throws(() => renderLinkPill('x', '#fff" onload="x'), /#RRGGBB/);
+});
+
+test('every img width in the README matches its asset', async () => {
+  const out = await run();
+  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+\.light\.svg)" width="(\d+)"/g)];
+  assert.ok(imgs.length >= 5);
+  for (const [, name, width] of imgs) {
+    assert.equal(/<svg[^>]* width="(\d+)"/.exec(out.assets[name])?.[1], width, `${name} width`);
+  }
+});
+
+test('headings carry their label chip inline, from data/readme.json', async () => {
+  const out = await run();
+  const inline = (name, alt) => new RegExp(
+    `<picture><source media="\\(prefers-color-scheme: dark\\)" srcset="assets/${name}\\.dark\\.svg">`
+    + `<source media="\\(prefers-color-scheme: light\\)" srcset="assets/${name}\\.light\\.svg">`
+    + `<img src="assets/${name}\\.light\\.svg" width="\\d+" height="\\d+" align="middle" alt="${alt}"></picture></h3>`,
+  );
+  for (const heading of COPY.headings.filter((h) => h.label)) {
+    const label = COPY.labels.find((l) => l.id === heading.label);
+    const body = block(out.readme, `heading-${heading.id}`).trim();
+    assert.ok(body.startsWith(`<h3>${heading.text} <picture>`), `${heading.id} heading text`);
+    assert.match(body, inline(`label-${label.id}`, label.label));
+    assert.doesNotMatch(body, /\n/, 'one line');
+  }
+  for (const label of COPY.labels) {
+    for (const theme of ['light', 'dark']) {
+      const svg = out.assets[`label-${label.id}.${theme}.svg`];
+      assert.match(svg, new RegExp(`fill="${label.color}"`));
+      assert.match(svg, new RegExp(`fill:${COPY.labelStyle.textColor}`));
+      assert.ok(svg.includes(`>${label.label}</text>`));
+    }
+  }
+});
+
+test('the language pill sits on the About me heading line', async () => {
+  const out = await run();
+  const language = pickLanguage(NOW);
+  const heading = block(out.readme, 'language').split('\n').find((l) => l.startsWith('<h3>'));
+  assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <picture>`));
+  assert.match(heading, new RegExp(`srcset="assets/language\\.dark\\.svg".*height="\\d+" align="middle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></picture></h3>$`));
+});
+
+test('link pills, chips and the contact button come from data/readme.json', async () => {
+  const out = await run();
+  const links = block(out.readme, 'links');
+  for (const link of COPY.links) {
+    assert.ok(links.includes(`<a href="${new URL(link.href).href}"><picture>`), `${link.id} href`);
+    assert.ok(links.includes(`srcset="assets/link-${link.id}.dark.svg"`));
+    assert.ok(links.includes(`alt="${link.label}"`));
+  }
+  for (const chip of COPY.chips) assert.ok(block(out.readme, 'ask-chips').includes(`alt="${chip.label}"`));
+  const contact = block(out.readme, 'contact');
+  assert.ok(contact.includes(`<a href="${COPY.buttons[0].href}">`));
+  assert.ok(contact.includes(`alt="${COPY.buttons[0].label}"`));
+  // Static copy is not duplicated in the README template.
+  for (const item of [...COPY.links, ...COPY.chips, ...COPY.buttons, ...COPY.labels]) {
+    assert.ok(!template.includes(`alt="${item.label}"`), `${item.id} alt only from data`);
+  }
+  for (const heading of COPY.headings) assert.ok(!template.includes(heading.text), `${heading.id} heading only from data`);
+});
+
+test('renderLinkPill supports themed colors and round chips', () => {
+  const chip = renderLinkPill('Work with me', { light: '#E6E8EC', dark: '#2B2F36' },
+    { textColor: { light: '#1B1B18', dark: '#E6E6E1' }, size: 12, height: 22, padX: 9, bold: false, round: true });
+  assert.match(chip.light, /height="22".*rx="10\.5" fill="#E6E8EC"/);
+  assert.match(chip.light, /fill:#1B1B18/);
+  assert.match(chip.dark, /fill="#2B2F36"/);
+  assert.match(chip.dark, /font-weight:400;fill:#E6E6E1/);
+  assert.throws(() => renderLinkPill('x', { light: '#fff', dark: '#000000' }), /#RRGGBB/);
+});

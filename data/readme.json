@@ -1,0 +1,121 @@
+{
+  "links": [
+    {
+      "id": "website",
+      "label": "Website",
+      "color": "#B4400F",
+      "href": "https://rishikc.com"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "color": "#0077B5",
+      "href": "https://www.linkedin.com/in/rkrishi/"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "color": "#E4405F",
+      "href": "https://instagram.com/rishiikc"
+    },
+    {
+      "id": "photography",
+      "label": "Photography",
+      "color": "#3A3F47",
+      "href": "https://rishikc.com/gallery/"
+    }
+  ],
+  "chips": [
+    {
+      "id": "work",
+      "label": "Work with me",
+      "color": {
+        "light": "#E6E8EC",
+        "dark": "#2B2F36"
+      }
+    },
+    {
+      "id": "wrote",
+      "label": "About something I wrote",
+      "color": {
+        "light": "#E6E8EC",
+        "dark": "#2B2F36"
+      }
+    },
+    {
+      "id": "hello",
+      "label": "Just saying hello",
+      "color": {
+        "light": "#E6E8EC",
+        "dark": "#2B2F36"
+      }
+    }
+  ],
+  "chipStyle": {
+    "textColor": {
+      "light": "#1B1B18",
+      "dark": "#E6E6E1"
+    },
+    "size": 12,
+    "height": 22,
+    "padX": 9,
+    "bold": false,
+    "round": true
+  },
+  "buttons": [
+    {
+      "id": "contact",
+      "label": "Open my contact page",
+      "color": "#2F8F57",
+      "href": "https://rishikc.com/contact/"
+    }
+  ],
+  "labels": [
+    {
+      "id": "auto",
+      "label": "auto, daily",
+      "color": "#1F4D3A"
+    },
+    {
+      "id": "quote",
+      "label": "new quote daily",
+      "color": "#1F4D3A"
+    }
+  ],
+  "labelStyle": {
+    "textColor": "#CBEFDC",
+    "size": 12,
+    "height": 20,
+    "padX": 9,
+    "bold": false,
+    "round": true
+  },
+  "headings": [
+    {
+      "id": "language",
+      "text": "About me, as code"
+    },
+    {
+      "id": "writing",
+      "text": "Latest writing",
+      "label": "auto"
+    },
+    {
+      "id": "shipped",
+      "text": "Recently shipped",
+      "label": "auto"
+    },
+    {
+      "id": "snake",
+      "text": "GitHub activity",
+      "label": "auto"
+    },
+    {
+      "id": "quote",
+      "text": "From my reads",
+      "label": "quote"
+    }
+  ],
+  "refreshed": "Everything marked auto is rewritten by a scheduled workflow. Last refreshed: {time}.",
+  "pushed": "pushed {date}"
+}

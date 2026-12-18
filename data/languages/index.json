@@ -1,50 +1,62 @@
 [
   {
     "id": "python",
-    "label": "Python"
+    "label": "Python",
+    "fence": "python"
   },
   {
     "id": "ruby",
-    "label": "Ruby"
+    "label": "Ruby",
+    "fence": "ruby"
   },
   {
     "id": "go",
-    "label": "Go"
+    "label": "Go",
+    "fence": "go"
   },
   {
     "id": "c",
-    "label": "C"
+    "label": "C",
+    "fence": "c"
   },
   {
     "id": "cpp",
-    "label": "C++"
+    "label": "C++",
+    "fence": "cpp"
   },
   {
     "id": "swift",
-    "label": "Swift"
+    "label": "Swift",
+    "fence": "swift"
   },
   {
     "id": "typescript",
-    "label": "TypeScript"
+    "label": "TypeScript",
+    "fence": "typescript"
   },
   {
     "id": "java",
-    "label": "Java"
+    "label": "Java",
+    "fence": "java"
   },
   {
     "id": "csharp",
-    "label": "C#"
+    "label": "C#",
+    "fence": "csharp"
   },
   {
     "id": "php",
-    "label": "PHP"
+    "label": "PHP",
+    "fence": "php"
   },
   {
     "id": "chef",
-    "label": "Chef DSL"
+    "label": "Chef DSL",
+    "fence": "ruby"
   },
   {
     "id": "arm64",
-    "label": "ARM64 assembly (macOS)"
+    "label": "ARM64 assembly (macOS)",
+    "fence": "asm"
   }
 ]
