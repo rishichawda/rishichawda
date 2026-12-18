@@ -1,0 +1,11 @@
+[
+  { "name": "alpha-tool", "description": "A synthetic tool", "fork": false, "archived": false, "private": false, "pushed_at": "2026-12-01T10:00:00Z" },
+  { "name": "beta-lib", "description": null, "fork": false, "archived": false, "private": false, "pushed_at": "2026-12-10T08:30:00Z" },
+  { "name": "forked-thing", "description": "A fork", "fork": true, "archived": false, "private": false, "pushed_at": "2026-12-15T00:00:00Z" },
+  { "name": "old-archive", "description": "Archived work", "fork": false, "archived": true, "private": false, "pushed_at": "2026-12-14T00:00:00Z" },
+  { "name": "secret-project", "description": "Not public", "fork": false, "archived": false, "private": true, "pushed_at": "2026-12-16T00:00:00Z" },
+  { "name": "octo-user", "description": "Profile repo", "fork": false, "archived": false, "private": false, "pushed_at": "2026-12-17T00:00:00Z" },
+  { "name": "zeta-same-time", "description": "Ties with gamma", "fork": false, "archived": false, "private": false, "pushed_at": "2026-11-20T12:00:00Z" },
+  { "name": "gamma-same-time", "description": "Ties with zeta", "fork": false, "archived": false, "private": false, "pushed_at": "2026-11-20T12:00:00Z" },
+  { "name": "delta-oldest", "description": "Oldest push", "fork": false, "archived": false, "private": false, "pushed_at": "2025-01-05T09:00:00Z" }
+]
