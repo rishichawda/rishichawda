@@ -262,7 +262,14 @@ test('README has no third-party image host', async () => {
   const out = await run();
   for (const text of [template, out.readme]) {
     assert.doesNotMatch(text, THIRD_PARTY);
-    assert.doesNotMatch(text, /<picture|<source|srcset=/, 'themes switch by fragment, not by <picture>');
+    // Themes switch by the fragment, never by the color scheme of the screen. The only pictures
+    // switch by screen width, and only to another self-hosted file.
+    assert.doesNotMatch(text, /prefers-color-scheme/, 'themes switch by fragment');
+    for (const [, media, srcset] of text.matchAll(/<source media="([^"]*)" srcset="([^"]*)">/g)) {
+      assert.match(media, /^\(max-width: \d+px\)$/, `source media ${media} is a screen width`);
+      assert.match(srcset, /^assets\/[a-z0-9-]+\.(light|dark)\.svg$/, `source ${srcset} is self-hosted`);
+    }
+    assert.doesNotMatch(text, /<source(?![^>]* media=)|<source[^>]* sizes=/, 'every source has a width media query');
     for (const [, src] of text.matchAll(/\ssrc="([^"]*)"/g)) {
       assert.match(src, /^assets\/[a-z0-9-]+\.(light|dark)\.svg#gh-\1-mode-only$/, `image ${src} is self-hosted and themed`);
     }
@@ -276,7 +283,7 @@ test('README markup stays within GitHub-allowed tags', async () => {
   for (const text of [template, withoutCode(out.readme)]) {
     assert.doesNotMatch(text, /<style|style=|<iframe|<svg|<script|<object|<embed|<form|<input|<button/i);
     const tags = new Set([...text.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)/g)].map((m) => m[1].toLowerCase()));
-    const allowed = new Set(['h3', 'img', 'p', 'sub', 'a', 'em', 'br']);
+    const allowed = new Set(['h3', 'img', 'p', 'sub', 'a', 'em', 'br', 'picture', 'source']);
     for (const tag of tags) assert.ok(allowed.has(tag), `tag <${tag}> is allowed`);
   }
 });
@@ -400,21 +407,26 @@ test('renderLinkPill supports themed colors and round chips', () => {
 
 const svgText = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(' ');
 
-test('the Connect Four block is one line of images: edge, seven column links, text', async () => {
+test('the Connect Four block is one line of images: edge, seven column links, join, text', async () => {
   const state = { ...structuredClone(STATE), moves: 7, games: 3, turn: 'blue' };
   const out = await run({}, { state });
   const c4 = block(out.readme, 'connect4');
   const card = c4.split('\n').find((l) => l.startsWith('<p>'));
   assert.doesNotMatch(card, />\s+</, 'no whitespace between the pieces: a space would split the card');
   assert.match(card, /^<p><img src="assets\/connect4-edge\.dark\.svg#gh-dark-mode-only" width="20" height="244" align="top"/);
-  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="608" height="244" align="top"[^>]*><\/p>$/);
-  const links = [...card.matchAll(/<a href="([^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
+  // The join and the text are pictures that switch to a stacked layout on a narrower screen: a
+  // picture carries no height, and its link (which GitHub's theme switch needs) is to the file.
+  assert.match(card, /<a href="assets\/connect4-join\.dark\.svg#gh-dark-mode-only"><picture><source media="\(max-width: 1299px\)" srcset="assets\/connect4-join-narrow\.dark\.svg"><img src="assets\/connect4-join\.dark\.svg#gh-dark-mode-only" width="20" align="top" alt="Connect Four card"><\/picture><\/a>/);
+  assert.match(card, /<a href="assets\/connect4-text\.light\.svg#gh-light-mode-only"><picture><source media="\(max-width: 480px\)" srcset="assets\/connect4-text-phone\.light\.svg"><source media="\(max-width: 1299px\)" srcset="assets\/connect4-text-narrow\.light\.svg"><img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="588" align="top" alt="[^"]*"><\/picture><\/a><\/p>$/);
+  assert.doesNotMatch([...card.matchAll(/<picture>.*?<\/picture>/g)].join(''), / height=/, 'no height on an image in a picture');
+  const links = [...card.matchAll(/<a href="(https:[^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
   assert.equal(links.length, 7);
   links.forEach((href, i) => {
     assert.equal(href, `https://github.com/${config.login}/${config.login}/issues/new?title=connect4%7Cdrop%7Cblue%7C${i + 1}`);
     assert.doesNotMatch(href, /body=/);
   });
-  assert.equal((card.match(/<a href=/g) ?? []).length, 14, 'seven links per theme');
+  assert.equal((card.match(/<a href="https:/g) ?? []).length, 14, 'seven links per theme');
+  assert.equal((card.match(/<a href="assets\//g) ?? []).length, 4, 'the join and the text have a link per theme');
   const words = svgText(out.assets['connect4-text.dark.svg']);
   assert.ok(words.includes(COPY.connect4.title));
   assert.match(words, /7 moves so far, 3 games finished\./);

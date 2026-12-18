@@ -1,7 +1,9 @@
 // The Connect Four card from the design mock-up, cut into images so every column
 // can be its own link: a left edge, seven column slices (the column's chip on
-// top, its part of the board below) and the text on the right. Put side by side
-// with no space between them they read as one card.
+// top, its part of the board below), a short join and the text on the right. Put
+// side by side with no space between them they read as one card on a wide screen.
+// On a narrower screen the join closes the board's card with rounded corners and
+// the text becomes a card of its own, below it.
 import { esc } from './escape.js';
 import { svgDoc, wrapLines } from './text.js';
 import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
@@ -14,7 +16,14 @@ const RADIUS = 10;
 const EDGE = 20;
 const SLICE = 30;
 const BOARD_WIDTH = COLUMNS * SLICE;
-const TEXT_WIDTH = PAGE_WIDTH - EDGE - BOARD_WIDTH;
+const JOIN = 20;
+const TEXT_WIDTH = PAGE_WIDTH - EDGE - BOARD_WIDTH - JOIN;
+// The text card that stands alone under the board: as wide as the text piece it
+// replaces, or narrower for a phone, where the column is about 324 px wide.
+const CARD_WIDTHS = { narrow: TEXT_WIDTH, phone: 340 };
+const CARD_PADDING = 24;
+// Empty space above the stacked text card, so it does not touch the board's card.
+const CARD_GAP = 12;
 const CHIP = { width: 27, height: 18, radius: 3 };
 const BOARD_TOP = EDGE + CHIP.height + 5;
 const FRAME = { padding: 6, gap: 3, radius: 6, height: 181.3 };
@@ -92,14 +101,44 @@ function renderText({ title, intro }, theme) {
     `.h{font-size:17px;font-weight:700;fill:${t.heading}}`,
     `.p{font-size:14px;fill:${t.body}}`,
   ].join('');
-  const lines = wrapLines(intro, { width: TEXT_WIDTH - TEXT_GAP - EDGE, size: 14 }, 3);
+  const lines = wrapLines(intro, { width: TEXT_WIDTH - (TEXT_GAP - JOIN) - EDGE, size: 14 }, 3);
   const block = 20 + 8 + lines.length * 21;
   const top = (CARD_HEIGHT - block) / 2;
   const body = `<path d="M0 0H${TEXT_WIDTH - RADIUS}A${RADIUS} ${RADIUS} 0 0 1 ${TEXT_WIDTH} ${RADIUS}V${CARD_HEIGHT - RADIUS}`
     + `A${RADIUS} ${RADIUS} 0 0 1 ${TEXT_WIDTH - RADIUS} ${CARD_HEIGHT}H0Z" fill="${t.surface}"/>`
-    + `<text x="${TEXT_GAP}" y="${(top + 15).toFixed(1)}" class="h">${esc(title)}</text>`
-    + lines.map((line, i) => `<text x="${TEXT_GAP}" y="${(top + 28 + 15 + i * 21).toFixed(1)}" class="p">${esc(line)}</text>`).join('');
+    + `<text x="${TEXT_GAP - JOIN}" y="${(top + 15).toFixed(1)}" class="h">${esc(title)}</text>`
+    + lines.map((line, i) => `<text x="${TEXT_GAP - JOIN}" y="${(top + 28 + 15 + i * 21).toFixed(1)}" class="p">${esc(line)}</text>`).join('');
   return svgDoc({ width: TEXT_WIDTH, height: CARD_HEIGHT, title, desc: intro, style, body });
+}
+
+// The piece between the last column and the text. On a wide screen it is only the card's
+// surface, so the card reads as one; on a narrower screen it closes the board's card.
+function renderJoin(theme, narrow) {
+  const fill = THEMES[theme].surface;
+  const body = narrow
+    ? `<path d="M0 0H${RADIUS}A${RADIUS} ${RADIUS} 0 0 1 ${JOIN} ${RADIUS}V${CARD_HEIGHT - RADIUS}`
+      + `A${RADIUS} ${RADIUS} 0 0 1 ${RADIUS} ${CARD_HEIGHT}H0Z" fill="${fill}"/>`
+    : `<rect width="${JOIN}" height="${CARD_HEIGHT}" fill="${fill}"/>`;
+  return svgDoc({ width: JOIN, height: CARD_HEIGHT, title: 'Connect Four card', style: '', body });
+}
+
+// The text as a card of its own, for a screen too narrow for the one-row card. Its height
+// follows the lines, and every corner is rounded.
+function renderTextCard({ title, intro }, theme, width) {
+  const t = THEMES[theme];
+  const style = [
+    `text{font-family:${FONT_SANS}}`,
+    `.h{font-size:17px;font-weight:700;fill:${t.heading}}`,
+    `.p{font-size:14px;fill:${t.body}}`,
+  ].join('');
+  const lines = wrapLines(intro, { width: width - CARD_PADDING * 2, size: 14 }, 4);
+  const card = CARD_PADDING * 2 + 20 + 8 + lines.length * 21;
+  const height = CARD_GAP + card;
+  const top = CARD_GAP + CARD_PADDING;
+  const body = `<rect y="${CARD_GAP}" width="${width}" height="${card}" rx="${RADIUS}" fill="${t.surface}"/>`
+    + `<text x="${CARD_PADDING}" y="${top + 15}" class="h">${esc(title)}</text>`
+    + lines.map((line, i) => `<text x="${CARD_PADDING}" y="${top + 28 + 15 + i * 21}" class="p">${esc(line)}</text>`).join('');
+  return svgDoc({ width, height, title, desc: intro, style, body });
 }
 
 // `copy`: { title, intro } with the counts already in `intro`.
@@ -108,6 +147,10 @@ export function renderConnect4(s, copy) {
   return {
     edge: both(renderEdge),
     columns: Array.from({ length: COLUMNS }, (_, index) => both((theme) => renderSlice(s, index, theme))),
+    join: both((theme) => renderJoin(theme, false)),
+    joinNarrow: both((theme) => renderJoin(theme, true)),
     text: both((theme) => renderText(copy, theme)),
+    textNarrow: both((theme) => renderTextCard(copy, theme, CARD_WIDTHS.narrow)),
+    textPhone: both((theme) => renderTextCard(copy, theme, CARD_WIDTHS.phone)),
   };
 }

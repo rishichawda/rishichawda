@@ -99,15 +99,26 @@ function heightOf(svg) {
 // that is not a link is wrapped in one by GitHub, so the fragment goes on both.
 // `inline` images sit in a line of text (a heading): they carry their height
 // and are aligned to the middle of the line; `top` images are stacked in rows.
-function themed(name, svgs, { inline = false, top = false, href = null } = {}) {
+// `sources` swaps in another image for a screen width: [{ media, name }], first match wins.
+// The img keeps its own size attributes; a source only changes which file is drawn.
+function themed(name, svgs, { inline = false, top = false, href = null, sources = [] } = {}) {
   // `absmiddle` centers an inline pill on the heading text; `middle` leaves it
   // about 7px low. GitHub keeps both, and `top` for stacked rows.
   const align = inline ? ' align="absmiddle"' : top ? ' align="top"' : '';
-  const size = `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}"${align}`;
+  // An image in a picture carries no height: the height attribute would stay fixed when the
+  // column is narrower than the width, and the other file in the picture has its own height.
+  const height = sources.length > 0 ? '' : ` height="${heightOf(svgs.light)}"`;
+  const size = `width="${widthOf(svgs.light)}"${height}${align}`;
   return ['dark', 'light'].map((theme) => {
     const fragment = `#gh-${theme}-mode-only`;
     const img = `<img src="assets/${name}.${theme}.svg${fragment}" ${size} alt="${altOf(svgs[theme])}">`;
-    return href ? `<a href="${esc(href)}${fragment}">${img}</a>` : img;
+    const shown = sources.length === 0 ? img
+      : `<picture>${sources.map((s) => `<source media="${s.media}" srcset="assets/${s.name}.${theme}.svg">`).join('')}${img}</picture>`;
+    // GitHub hides the other color scheme's image by the `href` of the link around it, and it
+    // adds that link itself only to a plain image, not to one inside a picture: so a picture
+    // gets its own link, to the file, as a plain image gets.
+    const link = href ?? (sources.length > 0 ? `assets/${name}.${theme}.svg` : null);
+    return link ? `<a href="${esc(link)}${fragment}">${shown}</a>` : shown;
   }).join('');
 }
 
@@ -295,8 +306,12 @@ function connect4Section(state) {
   const intro = counts.length > 0 ? `${copy.connect4.intro} ${counts.join(', ')}.` : copy.connect4.intro;
   const card = renderConnect4(state, { title: copy.connect4.title, intro });
   const assets = {};
-  addAssets(assets, 'connect4-edge', card.edge);
-  addAssets(assets, 'connect4-text', card.text);
+  for (const [name, svgs] of [['edge', card.edge], ['join', card.join], ['join-narrow', card.joinNarrow], ['text', card.text],
+    ['text-narrow', card.textNarrow], ['text-phone', card.textPhone]]) addAssets(assets, `connect4-${name}`, svgs);
+  // Below the wide-screen width the README column is narrower than the one-row card, so the join
+  // closes the board's card and the text becomes a card of its own under it.
+  const narrow = `(max-width: ${config.connect4.narrowMaxWidth}px)`;
+  const phone = `(max-width: ${config.connect4.phoneMaxWidth}px)`;
   const pieces = [themed('connect4-edge', card.edge, { top: true })];
   card.columns.forEach((svgs, i) => {
     const name = `connect4-col-${i + 1}`;
@@ -304,7 +319,11 @@ function connect4Section(state) {
     const title = encodeURIComponent(`connect4|drop|${state.turn}|${i + 1}`);
     pieces.push(themed(name, svgs, { top: true, href: `https://github.com/${login}/${login}/issues/new?title=${title}` }));
   });
-  pieces.push(themed('connect4-text', card.text, { top: true }));
+  pieces.push(themed('connect4-join', card.join, { top: true, sources: [{ media: narrow, name: 'connect4-join-narrow' }] }));
+  pieces.push(themed('connect4-text', card.text, {
+    top: true,
+    sources: [{ media: phone, name: 'connect4-text-phone' }, { media: narrow, name: 'connect4-text-narrow' }],
+  }));
   const names = Object.keys(assets).sort();
   return {
     body: [`<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`, `<p>${pieces.join('')}</p>`].join('\n'),
