@@ -13,8 +13,8 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:18f031906782 -->
-<p><a href="assets/tiles.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.dark.svg"><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,571 contributions on GitHub"></picture></a><a href="assets/tiles.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.light.svg"><img src="assets/tiles.light.svg#gh-light-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,571 contributions on GitHub"></picture></a></p>
+<!-- v:5481b2d8b935 -->
+<p><a href="assets/tiles.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.dark.svg"><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,599 contributions on GitHub"></picture></a><a href="assets/tiles.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.light.svg"><img src="assets/tiles.light.svg#gh-light-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,599 contributions on GitHub"></picture></a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
@@ -76,7 +76,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:f426e7cbb04d -->
+<!-- v:fc600a493626 -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -106,7 +106,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 14:26 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 15:49 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
