@@ -25,15 +25,17 @@ function rejects(mutate) {
   });
 }
 
-test('the committed initial state validates and is the empty game', () => {
+// The workflows commit a new state after every poke and move, so the committed file is whatever
+// game is in progress: it must be valid and written the way saveState writes it, never a fixed game.
+test('the committed state validates', () => {
   const state = loadState();
-  assert.deepEqual(state, emptyState());
+  assert.deepEqual(validateState(state), state);
   assert.deepEqual(validateState(emptyState()), emptyState());
 });
 
 test('the committed state file is pretty-printed JSON with a trailing newline', () => {
   const text = readFileSync(new URL('../data/state.json', import.meta.url), 'utf8');
-  assert.equal(text, `${JSON.stringify(emptyState(), null, 2)}\n`);
+  assert.equal(text, `${JSON.stringify(loadState(), null, 2)}\n`);
 });
 
 test('validateState accepts a played position', () => {

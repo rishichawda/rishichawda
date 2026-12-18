@@ -40,7 +40,18 @@ const CALENDAR_PAGE = (() => {
 })();
 const YEAR_TOTALS = { 2025: 531, 2026: 3000 };
 const yearPage = (year) => `<h2 id="js-contribution-activity-description">${YEAR_TOTALS[year].toLocaleString('en-US')} contributions in ${year}</h2>`;
-const STATE = JSON.parse(readFileSync(join(root, 'data', 'state.json'), 'utf8'));
+// A new game, written out here and not read from data/state.json: the workflows commit a new state
+// after every poke and move, and the tests must pass for whatever state is committed.
+const STATE = {
+  pokes: 0,
+  lastPoke: {},
+  board: Array.from({ length: 6 }, () => Array(7).fill(null)),
+  turn: 'red',
+  lastMover: null,
+  moves: 0,
+  games: 0,
+  recent: [],
+};
 
 // A fake fetch that serves the synthetic fixtures. `overrides` maps a key
 // (feed, index, repos, contributions) to a body string or to a status number.
