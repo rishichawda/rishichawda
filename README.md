@@ -13,8 +13,8 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:835422be1407 -->
-<p><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,560 contributions on GitHub"><img src="assets/tiles.light.svg#gh-light-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,560 contributions on GitHub"></p>
+<!-- v:acf10546c210 -->
+<p><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,565 contributions on GitHub"><img src="assets/tiles.light.svg#gh-light-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,565 contributions on GitHub"></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
@@ -76,8 +76,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:affc1e437b7f -->
-<p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="758" height="131" alt="Contribution squares for the last 40 weeks, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="758" height="131" alt="Contribution squares for the last 40 weeks, with a snake"></p>
+<!-- v:99e26c5bcd9b -->
+<p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="686" height="110" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="686" height="110" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
 <!-- auto:connect4:start -->
@@ -106,7 +106,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 10:55 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 11:57 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:459f5ee892f1 -->

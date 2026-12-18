@@ -519,7 +519,7 @@ test('the poke copy comes from data/readme.json, not the README template', () =>
 test('the snake block shows the public calendar squares and stays put when the page fails', async () => {
   const first = await run();
   assert.match(block(first.readme, 'snake'), /src="assets\/snake\.dark\.svg#gh-dark-mode-only"/);
-  assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l[0-3]/g) ?? []).length, 280);
+  assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l[0-4]/g) ?? []).length, 371);
   const failed = await build({ fetch: fakeFetch({ contributions: 502 }), now: NOW, readme: first.readme, state: STATE });
   assert.equal(block(failed.readme, 'snake'), block(first.readme, 'snake'));
   assert.equal(failed.assets['snake.dark.svg'], undefined);

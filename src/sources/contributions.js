@@ -7,13 +7,10 @@ import { fetchPublic } from '../net.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
 
-export const CALENDAR_WEEKS = 40;
+export const CALENDAR_WEEKS = 53;
 const DAYS = 7;
 const MIN_CELLS = 200;
 const MS_PER_DAY = 86_400_000;
-// GitHub draws five levels (0 to 4); the design has four shades, so the two
-// strongest levels share the last one.
-const SHADE = [0, 1, 2, 3, 3];
 
 const html = (url, doFetch) => doFetch(url, { headers: { accept: 'text/html' } });
 
@@ -48,8 +45,9 @@ export function parseTotal(page) {
   return Number(count.replace(/,/g, ''));
 }
 
-// Last 40 weeks as levels 0 to 3: one array of 7 per week, Sunday first. Days
-// after the last one on the page stay 0.
+// The last 53 weeks as GitHub draws them: one array of 7 per week, Sunday first,
+// with a level from 0 to 4 per day. A day the page does not have (the rest of
+// the current week, or weeks before the page starts) is null, so it gets no square.
 export async function fetchCalendar(doFetch = fetchPublic) {
   const days = parseDays(await pageText(pageUrl(), doFetch));
   if (days.length < MIN_CELLS) throw new Error('contributions error');
@@ -58,12 +56,12 @@ export async function fetchCalendar(doFetch = fetchPublic) {
     const at = Date.parse(`${date}T00:00:00Z`);
     const weekday = new Date(at).getUTCDay();
     const start = at - weekday * MS_PER_DAY;
-    if (!weeks.has(start)) weeks.set(start, Array(DAYS).fill(0));
-    weeks.get(start)[weekday] = SHADE[level];
+    if (!weeks.has(start)) weeks.set(start, Array(DAYS).fill(null));
+    weeks.get(start)[weekday] = level;
   }
   const grid = [...weeks.entries()].sort((a, b) => a[0] - b[0]).map(([, week]) => week);
   const recent = grid.slice(-CALENDAR_WEEKS);
-  while (recent.length < CALENDAR_WEEKS) recent.unshift(Array(DAYS).fill(0));
+  while (recent.length < CALENDAR_WEEKS) recent.unshift(Array(DAYS).fill(null));
   return recent;
 }
 

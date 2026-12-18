@@ -37,7 +37,7 @@ test('parseTotal reads the heading and strips thousands separators', () => {
   assert.throws(() => parseTotal('<h2 id="js-contribution-activity-description">many contributions in 2026</h2>'), { message: 'contributions error' });
 });
 
-test('fetchCalendar returns the last 40 weeks as shades, Sunday first, with the top two levels merged', async () => {
+test('fetchCalendar returns the last 53 weeks as levels 0 to 4, Sunday first', async () => {
   const calls = [];
   const levelOf = (date) => (date === '2026-12-12' ? 4 : date === '2026-12-11' ? 3 : date === '2026-12-10' ? 2 : date === '2026-12-09' ? 1 : 0);
   const grid = await fetchCalendar(async (url, init) => {
@@ -48,19 +48,28 @@ test('fetchCalendar returns the last 40 weeks as shades, Sunday first, with the 
   assert.equal(calls[0].url, 'https://github.com/users/rishichawda/contributions');
   assert.equal(calls[0].init.headers.authorization, undefined);
   assert.equal(grid.length, CALENDAR_WEEKS);
+  assert.equal(CALENDAR_WEEKS, 53);
   assert.ok(grid.every((week) => week.length === 7));
   // 2026-12-12 is a Saturday; the last week is Sun 6 Dec to Sat 12 Dec.
-  assert.deepEqual(grid[39], [0, 0, 0, 1, 2, 3, 3]);
-  assert.deepEqual(grid[38], [0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(grid[52], [0, 0, 0, 1, 2, 3, 4]);
+  assert.deepEqual(grid[51], [0, 0, 0, 0, 0, 0, 0]);
 });
 
-test('fetchCalendar pads on the left when the page has fewer than 40 weeks of cells', async () => {
+test('fetchCalendar leaves the days after the last one on the page as null', async () => {
+  // 2026-12-11 is a Friday: the current week has no Saturday yet.
+  const grid = await fetchCalendar(async () => html(page({ lastDate: '2026-12-11', levelOf: (date) => (date === '2026-12-11' ? 2 : 0) })));
+  assert.equal(grid.length, 53);
+  assert.deepEqual(grid[52], [0, 0, 0, 0, 0, 2, null]);
+});
+
+test('fetchCalendar pads on the left with days that have no square when the page has fewer than 53 weeks', async () => {
   // 30 weeks of cells (210 cells, above the sanity floor).
   const days = Array.from({ length: 210 }, (_, i) => cell(new Date(Date.parse('2026-05-17T00:00:00Z') + i * 86_400_000).toISOString().slice(0, 10), 1)).join('');
   const grid = await fetchCalendar(async () => html(`<table>${days}</table>`));
-  assert.equal(grid.length, 40);
-  assert.deepEqual(grid[0], [0, 0, 0, 0, 0, 0, 0]);
-  assert.deepEqual(grid[39].filter((n) => n === 1).length > 0, true);
+  assert.equal(grid.length, 53);
+  assert.deepEqual(grid[0], [null, null, null, null, null, null, null]);
+  assert.deepEqual(grid[22], [null, null, null, null, null, null, null]);
+  assert.deepEqual(grid[23], [1, 1, 1, 1, 1, 1, 1]);
 });
 
 test('fetchCalendar throws a fixed message for a failed or implausible page', async () => {
