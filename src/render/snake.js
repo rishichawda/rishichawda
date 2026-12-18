@@ -1,18 +1,19 @@
 // "GitHub activity": the last 53 weeks of the contribution calendar drawn the
 // way GitHub draws it (squares with 3 px gaps and 2 px corners, five levels, a
-// Less to More legend), stretched to the 760 px width of the other blocks, with a snake that eats its way through the lit squares. The snake heads
-// for the nearest lit square, goes around its own body, and disappears after the
-// last one; then every square fades back at the same moment and the loop starts
-// again. Plain CSS keyframes, no script and no external resources. With reduced
-// motion the grid is still and the snake sits at the start.
+// Less to More legend), stretched to the width of the page, with a snake that
+// eats its way through the lit squares. The snake heads for the nearest lit
+// square, goes around its own body, and disappears after the last one; then
+// every square fades back at the same moment and the loop starts again. Plain
+// CSS keyframes, no script and no external resources. With reduced motion the
+// grid is still and the snake sits at the start.
 import { svgDoc } from './text.js';
-import { FONT_SANS } from './theme.js';
+import { FONT_SANS, PAGE_WIDTH } from './theme.js';
 
 const WEEKS = 53;
 const DAYS = 7;
-// The image is as wide as the tiles and cards above and below it, so the squares
-// are not GitHub's 10 px but whatever fills that width with GitHub's 3 px gaps.
-const WIDTH = 760;
+// The image is as wide as the page, like the blocks above and below it, so the
+// squares are not GitHub's 10 px but whatever fills that width with GitHub's 3 px gaps.
+const WIDTH = PAGE_WIDTH;
 const GAP = 3;
 const PITCH = (WIDTH + GAP) / WEEKS;
 const CELL = PITCH - GAP;

@@ -4,7 +4,7 @@
 // with no space between them they read as one card.
 import { esc } from './escape.js';
 import { svgDoc, wrapLines } from './text.js';
-import { FONT_SANS, THEMES } from './theme.js';
+import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
 export const ROWS = 6;
 export const COLUMNS = 7;
@@ -14,7 +14,7 @@ const RADIUS = 10;
 const EDGE = 20;
 const SLICE = 30;
 const BOARD_WIDTH = COLUMNS * SLICE;
-const TEXT_WIDTH = 760 - EDGE - BOARD_WIDTH;
+const TEXT_WIDTH = PAGE_WIDTH - EDGE - BOARD_WIDTH;
 const CHIP = { width: 27, height: 18, radius: 3 };
 const BOARD_TOP = EDGE + CHIP.height + 5;
 const FRAME = { padding: 6, gap: 3, radius: 6, height: 181.3 };

@@ -1,9 +1,9 @@
 // Four fact tiles in a row: a large count over a short label.
 import { esc } from './escape.js';
 import { fitLine, formatCount, svgDoc } from './text.js';
-import { FONT_SANS, THEMES } from './theme.js';
+import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const HEIGHT = 77;
 const GAP = 10;
 const PAD = 14;

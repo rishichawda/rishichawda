@@ -183,9 +183,9 @@ test('banner contains a prefers-reduced-motion rule', () => {
 test('masthead puts the ASCII name on the left and a spinning aperture on the right', () => {
   const { dark, light } = renderMasthead();
   for (const svg of [dark, light]) {
-    assert.match(svg, /^<svg [^>]*width="760" height="96"/);
+    assert.match(svg, /^<svg [^>]*width="838" height="96"/);
     assert.equal((svg.match(/<text /g) ?? []).length, 5, 'five lines of art');
-    assert.match(svg, /<svg x="672" y="4" width="88" height="88" viewBox="0 0 88 88">/);
+    assert.match(svg, /<svg x="750" y="4" width="88" height="88" viewBox="0 0 88 88">/);
     assert.equal((svg.match(/<polygon /g) ?? []).length, 6, 'six blades');
     assert.match(svg, /@keyframes spin/);
     assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\.spin\{animation:none\}\}/);
@@ -194,10 +194,10 @@ test('masthead puts the ASCII name on the left and a spinning aperture on the ri
 
 test('list rows draw a hairline, the title on the left and the note on the right', () => {
   const { dark } = renderListRow({ title: 'A <linked> title', meta: 'note, 15 Nov' });
-  assert.match(dark, /^<svg [^>]*width="760" height="38"/);
-  assert.match(dark, /<rect width="760" height="1" fill="#2B2F36"\/>/);
+  assert.match(dark, /^<svg [^>]*width="838" height="38"/);
+  assert.match(dark, /<rect width="838" height="1" fill="#2B2F36"\/>/);
   assert.ok(dark.includes('A &lt;linked&gt; title'));
-  assert.match(dark, /<text x="760" y="25" class="m r">note, 15 Nov<\/text>/);
+  assert.match(dark, /<text x="838" y="25" class="m r">note, 15 Nov<\/text>/);
 });
 
 test('a long list title is cut with an ellipsis before it reaches the note', () => {
@@ -205,13 +205,13 @@ test('a long list title is cut with an ellipsis before it reaches the note', () 
     const svg = renderListRow({ title: 'x'.repeat(400), meta: 'article, 31 Oct' })[mode];
     const [, title] = /<text x="0" y="25">([^<]*)<\/text>/.exec(svg);
     assert.ok(title.endsWith('…'));
-    assert.ok(textWidth(title, 15) <= 760 - textWidth('article, 31 Oct', 15) - 16);
+    assert.ok(textWidth(title, 15) <= 838 - textWidth('article, 31 Oct', 15) - 16);
   }
 });
 
 test('shipped rows keep the name bold and the description muted, and leave a 6px gap below', () => {
   const { dark } = renderShippedRow({ name: 'repo-name', description: 'A short description.', meta: 'pushed 18 Dec' });
-  assert.match(dark, /^<svg [^>]*width="760" height="44"/);
+  assert.match(dark, /^<svg [^>]*width="838" height="44"/);
   assert.match(dark, /<tspan class="b">repo-name<\/tspan><tspan class="m" xml:space="preserve"> A short description\.<\/tspan>/);
   const bare = renderShippedRow({ name: 'repo-name', description: '', meta: 'pushed 18 Dec' }).dark;
   assert.doesNotMatch(bare, /class="m" xml:space/);
@@ -226,7 +226,7 @@ test('a long shipped description is cut inside the row, a long name stays bold',
 
 test('the poke card shows the count in green next to the button, as one image', () => {
   const { dark, light } = renderPoke(pokeProps);
-  assert.match(dark, /^<svg [^>]*width="760" height="69"/);
+  assert.match(dark, /^<svg [^>]*width="838" height="69"/);
   assert.match(dark, /This README has been poked <tspan class="n">12<\/tspan> times\./);
   assert.match(dark, /\.n\{font-size:22px;font-weight:700;fill:#4ADE80\}/);
   assert.match(light, /\.n\{font-size:22px;font-weight:700;fill:#15803D\}/);
@@ -236,7 +236,7 @@ test('the poke card shows the count in green next to the button, as one image', 
 
 test('the ask card wraps its text, lists the chips and ends with the button', () => {
   const { dark } = renderAsk(askProps);
-  assert.match(dark, /^<svg [^>]*width="760" height="\d+"/);
+  assert.match(dark, /^<svg [^>]*width="838" height="\d+"/);
   assert.ok(dark.includes('>Ask me anything<'));
   for (const chip of askProps.chips) assert.ok(dark.includes(`>${chip}<`), chip);
   assert.match(dark, /fill="#2F8F57"/);

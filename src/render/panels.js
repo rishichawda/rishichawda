@@ -2,9 +2,9 @@
 // the poke counter with its button, and the "Ask me anything" card.
 import { esc } from './escape.js';
 import { fitLine, svgDoc, textWidth, wrapLines } from './text.js';
-import { FONT_SANS, THEMES } from './theme.js';
+import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const RADIUS = 10;
 const BUTTON_HEIGHT = 33;
 const BUTTON_SIZE = 14;

@@ -5,7 +5,7 @@
 // slowly with CSS.
 import { esc } from './escape.js';
 import { CHAR_WIDTH, svgDoc } from './text.js';
-import { APERTURE, FONT_MONO, THEMES } from './theme.js';
+import { APERTURE, FONT_MONO, THEMES, PAGE_WIDTH } from './theme.js';
 
 const ART = [
   ' ____  ___ ____  _   _ ___ ',
@@ -15,7 +15,7 @@ const ART = [
   '|_| \\_\\___|____/|_| |_|___|',
 ];
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const HEIGHT = 96;
 const FONT_SIZE = 13;
 const LINE_HEIGHT = 14.95;

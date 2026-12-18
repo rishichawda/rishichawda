@@ -3,9 +3,9 @@
 // Each row is its own image so it can be its own link.
 import { esc } from './escape.js';
 import { fitLine, svgDoc, textWidth } from './text.js';
-import { FONT_SANS, THEMES } from './theme.js';
+import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const ROW_HEIGHT = 38;
 const SIZE = 15;
 const BASELINE = 25;

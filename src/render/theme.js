@@ -4,6 +4,10 @@
 export const FONT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
 export const FONT_MONO = 'ui-monospace, Menlo, Consolas, monospace';
 
+// The width GitHub gives a profile README on a wide screen. Every block is this wide, so
+// the images fill the column the way a code block does; narrower screens scale them down.
+export const PAGE_WIDTH = 838;
+
 export const THEMES = {
   dark: {
     surface: '#1E222A',

@@ -1,13 +1,13 @@
 // Banner: three short lines and a tagline cycle in place with CSS animation.
 import { esc } from './escape.js';
 import { svgDoc } from './text.js';
-import { FONT_MONO, THEMES } from './theme.js';
+import { FONT_MONO, THEMES, PAGE_WIDTH } from './theme.js';
 
 const LINES = ['Engineer.', 'Photographer.', 'Seeker of Adventures.'];
 // The tagline is too long for one line at the design size, so it is split by hand.
 const TAGLINE = ['I build tools, photograph the light', 'and write down everything else.'];
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const HEIGHT = 96;
 // Four slots of two seconds. A line fades in over about 0.3s, stays, and is gone
 // again before the next slot starts, so two lines never overlap.

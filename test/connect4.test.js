@@ -183,15 +183,15 @@ test('applyDrop throws fixed messages for an invalid side, column, login or stat
 const COPY = { title: 'Play Connect Four with me', intro: 'Click a column number to drop your disc. 3 moves so far, 0 games finished.' };
 const size = (svg) => /^<svg [^>]*width="(\d+)" height="(\d+)" viewBox="0 0 \1 \2" role="img">/.exec(svg).slice(1).map(Number);
 
-test('renderConnect4 cuts the 760 by 244 card into an edge, seven slices and the text', () => {
+test('renderConnect4 cuts the 838 by 244 card into an edge, seven slices and the text', () => {
   const card = renderConnect4(stateWith(), COPY);
   assert.equal(card.columns.length, COLUMNS);
   for (const theme of ['light', 'dark']) {
     assert.deepEqual(size(card.edge[theme]), [20, 244]);
-    assert.deepEqual(size(card.text[theme]), [530, 244]);
+    assert.deepEqual(size(card.text[theme]), [608, 244]);
     for (const slice of card.columns) assert.deepEqual(size(slice[theme]), [30, 244]);
   }
-  assert.equal(20 + COLUMNS * 30 + 530, 760);
+  assert.equal(20 + COLUMNS * 30 + 608, 838);
 });
 
 test('renderConnect4 draws row 0 at the bottom of each slice, with its own column of discs', () => {
@@ -249,5 +249,5 @@ test('the card text escapes its copy and wraps inside the right-hand piece', () 
 test('the edge and text pieces round the outer corners of the card', () => {
   const card = renderConnect4(stateWith(), COPY);
   assert.match(card.edge.dark, /<path d="M20 0H10A10 10 0 0 0 0 10V234A10 10 0 0 0 10 244H20Z"/);
-  assert.match(card.text.dark, /<path d="M0 0H520A10 10 0 0 1 530 10V234A10 10 0 0 1 520 244H0Z"/);
+  assert.match(card.text.dark, /<path d="M0 0H598A10 10 0 0 1 608 10V234A10 10 0 0 1 598 244H0Z"/);
 });

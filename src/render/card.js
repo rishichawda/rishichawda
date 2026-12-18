@@ -1,9 +1,9 @@
 // Newest-article card: eyebrow with the date, title, summary and tags.
 import { esc } from './escape.js';
 import { fitLine, svgDoc, wrapLines } from './text.js';
-import { FONT_SANS, THEMES } from './theme.js';
+import { FONT_SANS, THEMES, PAGE_WIDTH } from './theme.js';
 
-const WIDTH = 760;
+const WIDTH = PAGE_WIDTH;
 const PAD_X = 20;
 const PAD_Y = 18;
 const GAP = 6;

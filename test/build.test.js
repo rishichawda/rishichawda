@@ -356,8 +356,8 @@ test('the language block has no heading: the pill alone, then the code', async (
 
 test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {
   const out = await run();
-  assert.match(block(out.readme, 'banner'), /^\s*<p align="center"><img src="assets\/banner\.dark\.svg#gh-dark-mode-only" width="760" height="96"/);
-  assert.match(block(out.readme, 'masthead'), /<img src="assets\/masthead\.light\.svg#gh-light-mode-only" width="760" height="96"/);
+  assert.match(block(out.readme, 'banner'), /^\s*<p align="center"><img src="assets\/banner\.dark\.svg#gh-dark-mode-only" width="838" height="96"/);
+  assert.match(block(out.readme, 'masthead'), /<img src="assets\/masthead\.light\.svg#gh-light-mode-only" width="838" height="96"/);
   const ask = block(out.readme, 'ask');
   assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-dark-mode-only">`));
   assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-light-mode-only">`));
@@ -407,7 +407,7 @@ test('the Connect Four block is one line of images: edge, seven column links, te
   const card = c4.split('\n').find((l) => l.startsWith('<p>'));
   assert.doesNotMatch(card, />\s+</, 'no whitespace between the pieces: a space would split the card');
   assert.match(card, /^<p><img src="assets\/connect4-edge\.dark\.svg#gh-dark-mode-only" width="20" height="244" align="top"/);
-  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="530" height="244" align="top"[^>]*><\/p>$/);
+  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="608" height="244" align="top"[^>]*><\/p>$/);
   const links = [...card.matchAll(/<a href="([^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
   assert.equal(links.length, 7);
   links.forEach((href, i) => {
@@ -470,7 +470,7 @@ test('the poke block is one card image, linked to a prefilled poke issue, with t
   const out = await run({}, { state });
   const poke = block(out.readme, 'poke');
   for (const theme of ['dark', 'light']) {
-    assert.ok(poke.includes(`<a href="https://github.com/${config.login}/${config.login}/issues/new?title=poke#gh-${theme}-mode-only"><img src="assets/poke.${theme}.svg#gh-${theme}-mode-only" width="760" height="69"`));
+    assert.ok(poke.includes(`<a href="https://github.com/${config.login}/${config.login}/issues/new?title=poke#gh-${theme}-mode-only"><img src="assets/poke.${theme}.svg#gh-${theme}-mode-only" width="838" height="69"`));
   }
   assert.doesNotMatch(poke, /body=/);
   assert.match(out.assets['poke.dark.svg'], /poked <tspan class="n">12<\/tspan> times\./);
