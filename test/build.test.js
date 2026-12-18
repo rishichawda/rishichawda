@@ -406,8 +406,16 @@ test('the Connect Four block is one line of images: edge, seven column links, te
   const c4 = block(out.readme, 'connect4');
   const card = c4.split('\n').find((l) => l.startsWith('<p>'));
   assert.doesNotMatch(card, />\s+</, 'no whitespace between the pieces: a space would split the card');
-  assert.match(card, /^<p><img src="assets\/connect4-edge\.dark\.svg#gh-dark-mode-only" width="20" height="244" align="top"/);
-  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="608" height="244" align="top"[^>]*><\/p>$/);
+  assert.match(card, /^<p><img src="assets\/connect4-edge\.dark\.svg#gh-dark-mode-only" width="2\.386%" align="top"/);
+  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="72\.553%" align="top"[^>]*><\/p>$/);
+  // The pieces take their share of the row, so the card scales as one on a narrow screen:
+  // the shares add up to just under 100 and no piece has a fixed height.
+  const shares = [...card.matchAll(/ width="([\d.]+)%"/g)].map((m) => Number(m[1]));
+  assert.equal(shares.length, 18, 'nine pieces in two themes');
+  assert.doesNotMatch(card, / height=/);
+  // Each piece is a dark image then a light one; only one of the two shows.
+  const row = shares.filter((_, i) => i % 2 === 0).reduce((sum, v) => sum + v, 0);
+  assert.ok(row <= 100 && row > 99.9, `the row adds up to ${row}%`);
   const links = [...card.matchAll(/<a href="([^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
   assert.equal(links.length, 7);
   links.forEach((href, i) => {
