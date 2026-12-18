@@ -29,12 +29,14 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Apply
-        run: node src/issue-run.js apply
+      - name: Collect
+        run: node src/issue-run.js collect
         env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_LOGIN: ${{ github.event.issue.user.login }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply
+        run: node src/issue-run.js apply
 
       - name: Commit and push
         run: |
@@ -51,6 +53,4 @@ jobs:
       - name: Finish
         run: node src/issue-run.js finish
         env:
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

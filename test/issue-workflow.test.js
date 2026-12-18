@@ -92,47 +92,47 @@ test('every ${{ expression sits in an env or with line, never in a run block', (
   const expressions = lines.filter((l) => l.includes('${{')).map((l) => l.trim());
   assert.deepEqual(expressions, [
     'ISSUE_NUMBER: ${{ github.event.issue.number }}',
-    'ISSUE_TITLE: ${{ github.event.issue.title }}',
-    'ISSUE_LOGIN: ${{ github.event.issue.user.login }}',
-    'ISSUE_NUMBER: ${{ github.event.issue.number }}',
-    'ISSUE_TITLE: ${{ github.event.issue.title }}',
+    'GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     'GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
   ]);
-  assert.ok(!/github\.event\.(?!issue\.(number|title|user\.login)\b)/.test(text), 'only the three issue fields are read');
-  assert.ok(!/github\.event\.issue\.body/.test(text));
+  assert.ok(!/github\.event\.(?!issue\.number\b)/.test(text), 'only the issue number is read from the event');
+  assert.ok(!/github\.event\.issue\.(body|title|user)/.test(text), 'the title and login come from the API, never from the event');
 });
 
-test('the title and login reach the script only as environment variables of the two script steps', () => {
-  const [, , , apply, commit, finish] = steps();
+test('only the collect step gets the issue number, and no step gets a title or a login', () => {
+  const [, , , collect, apply, commit, finish] = steps();
+  assert.match(collect, /run:\s*node src\/issue-run\.js collect\s*$/m);
   assert.match(apply, /run:\s*node src\/issue-run\.js apply\s*$/m);
   assert.match(finish, /run:\s*node src\/issue-run\.js finish\s*$/m);
-  assert.ok(!commit.includes('ISSUE_'), 'commit step has no issue data');
-  assert.equal(lines.filter((l) => l.includes('ISSUE_TITLE')).length, 2);
+  assert.match(collect, /ISSUE_NUMBER:\s*\$\{\{\s*github\.event\.issue\.number\s*\}\}/);
+  for (const step of [apply, commit, finish]) assert.ok(!step.includes('ISSUE_'), 'no other step has issue data');
+  assert.equal(lines.filter((l) => /ISSUE_(TITLE|LOGIN)/.test(l)).length, 0);
 });
 
-test('GITHUB_TOKEN is set only on the finish step, which closes and locks the issue', () => {
-  const [, , test_, apply, commit, finish] = steps();
+test('GITHUB_TOKEN is set only on the collect and finish steps, which list, close and lock issues', () => {
+  const [, , test_, collect, apply, commit, finish] = steps();
   for (const step of [test_, apply, commit]) assert.ok(!step.includes('GITHUB_TOKEN'));
-  assert.match(finish, /^\s+GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}\s*$/m);
-  assert.equal(text.match(/secrets\./g).length, 1);
-  assert.equal(lines.filter((l) => l.includes('GITHUB_TOKEN')).length, 1);
+  for (const step of [collect, finish]) assert.match(step, /^\s+GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}\s*$/m);
+  assert.equal(text.match(/secrets\./g).length, 2);
+  assert.equal(lines.filter((l) => l.includes('GITHUB_TOKEN')).length, 2);
 });
 
-test('step order: checkout, setup-node, test, apply, commit, finish', () => {
+test('step order: checkout, setup-node, test, collect, apply, commit, finish', () => {
   const all = steps();
-  assert.equal(all.length, 6);
+  assert.equal(all.length, 7);
   assert.match(all[0], /actions\/checkout/);
   assert.match(all[0], /persist-credentials:\s*true/);
   assert.match(all[0], /fetch-depth:\s*1\b/);
   assert.match(all[1], /actions\/setup-node/);
   assert.match(all[1], /node-version:\s*['"]?22['"]?\s*$/m);
   assert.match(all[2], /run:\s*npm test\s*$/m);
-  assert.match(all[3], /issue-run\.js apply/);
-  assert.match(all[5], /issue-run\.js finish/);
+  assert.match(all[3], /issue-run\.js collect/);
+  assert.match(all[4], /issue-run\.js apply/);
+  assert.match(all[6], /issue-run\.js finish/);
 });
 
 test('commit step stages only README.md, assets and the state file, then pushes before the issue is closed', () => {
-  const commit = steps()[4];
+  const commit = steps()[5];
   const adds = commit.split('\n').filter((l) => /\bgit add\b/.test(l));
   assert.equal(adds.length, 1);
   assert.match(adds[0], /git add README\.md assets data\/state\.json\s*$/);
