@@ -1,0 +1,23 @@
+interface Person {
+  doing(hour: number): string;
+  favoriteLanguage(): string | null;
+  opinionOf(language: string): string;
+}
+
+class Rishi implements Person {
+  doing(hour: number): string {
+    if (hour < 18) return "Chef Infra and Chef Courier";
+    return "photography, cooking, reading, hiking";
+  }
+  favoriteLanguage(): string | null {
+    return null;
+  }
+  opinionOf(language: string): string {
+    return "strong";
+  }
+}
+
+function newPerson(favoriteLanguage: string | null = null): Person {
+  if (favoriteLanguage !== null) throw new Error("favorite language rejected: strong opinions about all of them");
+  return new Rishi();
+}

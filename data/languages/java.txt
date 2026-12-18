@@ -1,0 +1,27 @@
+import java.util.Optional;
+
+interface Person {
+    String doing(int hour);
+    Optional<String> favoriteLanguage();
+    String opinionOf(String language);
+}
+
+class Rishi implements Person {
+    public String doing(int hour) {
+        if (hour < 18) return "Chef Infra and Chef Courier";
+        return "photography, cooking, reading, hiking";
+    }
+    public Optional<String> favoriteLanguage() {
+        return Optional.empty();
+    }
+    public String opinionOf(String language) {
+        return "strong";
+    }
+}
+
+class People {
+    static Person newPerson(Optional<String> favoriteLanguage) {
+        if (favoriteLanguage.isPresent()) throw new IllegalArgumentException("favorite language rejected: strong opinions about all of them");
+        return new Rishi();
+    }
+}

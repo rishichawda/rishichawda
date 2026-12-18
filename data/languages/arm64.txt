@@ -1,0 +1,40 @@
+.section __TEXT,__cstring
+work:        .asciz "Chef Infra and Chef Courier"
+after_hours: .asciz "photography, cooking, reading, hiking"
+strong:      .asciz "strong"
+
+.text
+.globl _doing
+_doing:                       ; x0 = hour
+    cmp   w0, #18
+    adrp  x1, work@PAGE
+    add   x1, x1, work@PAGEOFF
+    adrp  x2, after_hours@PAGE
+    add   x2, x2, after_hours@PAGEOFF
+    csel  x0, x1, x2, lt
+    ret
+
+.globl _favorite_language
+_favorite_language:
+    mov   x0, #0
+    ret
+
+.globl _opinion_of
+_opinion_of:
+    adrp  x0, strong@PAGE
+    add   x0, x0, strong@PAGEOFF
+    ret
+
+.section __TEXT,__cstring
+rejected: .asciz "favorite language rejected: strong opinions about all of them"
+
+.text
+.globl _new_person
+_new_person:                  ; x0 = favorite language, or 0
+    cbnz  x0, reject
+    ret
+reject:
+    adrp  x0, rejected@PAGE
+    add   x0, x0, rejected@PAGEOFF
+    bl    _puts
+    b     _abort

@@ -1,0 +1,26 @@
+interface IPerson
+{
+    string Doing(int hour);
+    string? FavoriteLanguage();
+    string OpinionOf(string language);
+}
+
+class Rishi : IPerson
+{
+    public string Doing(int hour)
+    {
+        if (hour < 18) return "Chef Infra and Chef Courier";
+        return "photography, cooking, reading, hiking";
+    }
+    public string? FavoriteLanguage() => null;
+    public string OpinionOf(string language) => "strong";
+}
+
+static class People
+{
+    public static IPerson NewPerson(string? favoriteLanguage = null)
+    {
+        if (favoriteLanguage != null) throw new ArgumentException("favorite language rejected: strong opinions about all of them");
+        return new Rishi();
+    }
+}

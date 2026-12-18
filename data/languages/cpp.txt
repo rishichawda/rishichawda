@@ -1,0 +1,23 @@
+#include <optional>
+#include <string>
+
+struct Person {
+    virtual std::string doing(int hour) const = 0;
+    virtual std::optional<std::string> favorite_language() const = 0;
+    virtual std::string opinion_of(const std::string &language) const = 0;
+    virtual ~Person() = default;
+};
+
+struct Rishi : Person {
+    std::string doing(int hour) const override {
+        if (hour < 18) return "Chef Infra and Chef Courier";
+        return "photography, cooking, reading, hiking";
+    }
+    std::optional<std::string> favorite_language() const override { return std::nullopt; }
+    std::string opinion_of(const std::string &) const override { return "strong"; }
+};
+
+std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language = std::nullopt) {
+    if (favorite_language) throw std::invalid_argument("favorite language rejected: strong opinions about all of them");
+    return std::make_unique<Rishi>();
+}

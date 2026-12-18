@@ -1,0 +1,23 @@
+from typing import Optional, Protocol
+
+class Person(Protocol):
+    def doing(self, hour: int) -> str: ...
+    def favorite_language(self) -> Optional[str]: ...
+    def opinion_of(self, language: str) -> str: ...
+
+class Rishi:
+    def doing(self, hour: int) -> str:
+        if hour < 18:
+            return "Chef Infra and Chef Courier"
+        return "photography, cooking, reading, hiking"
+
+    def favorite_language(self) -> Optional[str]:
+        return None
+
+    def opinion_of(self, language: str) -> str:
+        return "strong"
+
+def new_person(favorite_language=None):
+    if favorite_language is not None:
+        raise ValueError("favorite language rejected: strong opinions about all of them")
+    return Rishi()

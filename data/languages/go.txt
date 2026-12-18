@@ -1,0 +1,27 @@
+package main
+
+type Person interface {
+	Doing(hour int) string
+	FavoriteLanguage() *string
+	OpinionOf(language string) string
+}
+
+type Rishi struct{}
+
+func (Rishi) Doing(hour int) string {
+	if hour < 18 {
+		return "Chef Infra and Chef Courier"
+	}
+	return "photography, cooking, reading, hiking"
+}
+
+func (Rishi) FavoriteLanguage() *string { return nil }
+
+func (Rishi) OpinionOf(language string) string { return "strong" }
+
+func NewPerson(favoriteLanguage *string) Person {
+	if favoriteLanguage != nil {
+		panic("favorite language rejected: strong opinions about all of them")
+	}
+	return Rishi{}
+}

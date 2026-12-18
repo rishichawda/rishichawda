@@ -1,0 +1,24 @@
+<?php
+interface Person {
+    public function doing(int $hour): string;
+    public function favoriteLanguage(): ?string;
+    public function opinionOf(string $language): string;
+}
+
+class Rishi implements Person {
+    public function doing(int $hour): string {
+        if ($hour < 18) return "Chef Infra and Chef Courier";
+        return "photography, cooking, reading, hiking";
+    }
+    public function favoriteLanguage(): ?string {
+        return null;
+    }
+    public function opinionOf(string $language): string {
+        return "strong";
+    }
+}
+
+function newPerson(?string $favoriteLanguage = null): Person {
+    if ($favoriteLanguage !== null) throw new InvalidArgumentException("favorite language rejected: strong opinions about all of them");
+    return new Rishi();
+}

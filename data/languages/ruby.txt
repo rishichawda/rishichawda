@@ -1,0 +1,27 @@
+module Person
+  def doing(hour);            raise NotImplementedError; end
+  def favorite_language;      raise NotImplementedError; end
+  def opinion_of(language);   raise NotImplementedError; end
+end
+
+class Rishi
+  include Person
+
+  def doing(hour)
+    return "Chef Infra and Chef Courier" if hour < 18
+    "photography, cooking, reading, hiking"
+  end
+
+  def favorite_language
+    nil
+  end
+
+  def opinion_of(language)
+    "strong"
+  end
+end
+
+def new_person(favorite_language = nil)
+  raise ArgumentError, "favorite language rejected: strong opinions about all of them" unless favorite_language.nil?
+  Rishi.new
+end

@@ -1,0 +1,19 @@
+protocol Person {
+    func doing(hour: Int) -> String
+    func favoriteLanguage() -> String?
+    func opinionOf(language: String) -> String
+}
+
+struct Rishi: Person {
+    func doing(hour: Int) -> String {
+        if hour < 18 { return "Chef Infra and Chef Courier" }
+        return "photography, cooking, reading, hiking"
+    }
+    func favoriteLanguage() -> String? { nil }
+    func opinionOf(language: String) -> String { "strong" }
+}
+
+func newPerson(favoriteLanguage: String? = nil) -> Person {
+    precondition(favoriteLanguage == nil, "favorite language rejected: strong opinions about all of them")
+    return Rishi()
+}

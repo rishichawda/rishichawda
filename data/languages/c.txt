@@ -1,0 +1,22 @@
+typedef struct Person {
+    const char *(*doing)(int hour);
+    const char *(*favorite_language)(void);
+    const char *(*opinion_of)(const char *language);
+} Person;
+
+static const char *doing(int hour) {
+    if (hour < 18) return "Chef Infra and Chef Courier";
+    return "photography, cooking, reading, hiking";
+}
+static const char *favorite_language(void) { return NULL; }
+static const char *opinion_of(const char *language) { return "strong"; }
+
+static const Person rishi = { doing, favorite_language, opinion_of };
+
+const Person *new_person(const char *favorite_language) {
+    if (favorite_language != NULL) {
+        fputs("favorite language rejected: strong opinions about all of them\n", stderr);
+        abort();
+    }
+    return &rishi;
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "python",
+    "label": "Python"
+  },
+  {
+    "id": "ruby",
+    "label": "Ruby"
+  },
+  {
+    "id": "go",
+    "label": "Go"
+  },
+  {
+    "id": "c",
+    "label": "C"
+  },
+  {
+    "id": "cpp",
+    "label": "C++"
+  },
+  {
+    "id": "swift",
+    "label": "Swift"
+  },
+  {
+    "id": "typescript",
+    "label": "TypeScript"
+  },
+  {
+    "id": "java",
+    "label": "Java"
+  },
+  {
+    "id": "csharp",
+    "label": "C#"
+  },
+  {
+    "id": "php",
+    "label": "PHP"
+  },
+  {
+    "id": "chef",
+    "label": "Chef DSL"
+  },
+  {
+    "id": "arm64",
+    "label": "ARM64 assembly (macOS)"
+  }
+]
