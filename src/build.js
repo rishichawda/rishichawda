@@ -178,7 +178,7 @@ function languageSection(now) {
   const snippet = loadSnippet(language.id).replace(/\s+$/, '');
   const longest = Math.max(0, ...Array.from(snippet.matchAll(/`+/g), (m) => m[0].length));
   const fence = '`'.repeat(Math.max(3, longest + 1));
-  const pill = renderPill(language.label);
+  const pill = renderPill(language.label, copy.languagePill);
   return {
     body: [
       `<!-- v:${hashOf(pill.light, pill.dark)} -->`,
@@ -275,6 +275,10 @@ async function quoteSection(indexPromise, now) {
   return { body: `<p><em>${text(quote.text)}</em><br>\n<sub>${text(quote.author)}</sub></p>`, assets: {} };
 }
 
+// "1 move", "2 moves": `forms` is [singular, plural] from data/readme.json.
+const pluralOf = (n, [one, other]) => (n === 1 ? one : other);
+const countOf = (n, forms) => `${n} ${pluralOf(n, forms)}`;
+
 // The Connect Four card, as one line of images with no space between them (a
 // space would split the card): the left edge, a slice per column, each a link to
 // a prefilled new issue for the side whose turn it is, and the text. The link
@@ -282,10 +286,11 @@ async function quoteSection(indexPromise, now) {
 function connect4Section(state) {
   validateState(state);
   const login = encodeURIComponent(config.login);
+  const { move, game } = copy.connect4.units;
   // A count of zero is left out; with both at zero there is no counts sentence.
   const counts = [];
-  if (state.moves > 0) counts.push(copy.connect4.counts.moves.replace('{count}', state.moves));
-  if (state.games > 0) counts.push(copy.connect4.counts.games.replace('{count}', state.games));
+  if (state.moves > 0) counts.push(copy.connect4.counts.moves.replace('{count}', countOf(state.moves, move)));
+  if (state.games > 0) counts.push(copy.connect4.counts.games.replace('{count}', countOf(state.games, game)));
   const intro = counts.length > 0 ? `${copy.connect4.intro} ${counts.join(', ')}.` : copy.connect4.intro;
   const card = renderConnect4(state, { title: copy.connect4.title, intro });
   const assets = {};
@@ -312,7 +317,8 @@ function pokeSection(state) {
   validateState(state);
   const login = encodeURIComponent(config.login);
   const [before, after] = copy.poke.text.split('{count}');
-  const svgs = renderPoke({ before: before.trim(), count: state.pokes, after: after.trim(), button: copy.poke.button });
+  const unit = pluralOf(state.pokes, copy.poke.unit);
+  const svgs = renderPoke({ before: before.trim(), count: state.pokes, after: after.replace('{unit}', unit).trim(), button: copy.poke.button });
   const href = `https://github.com/${login}/${login}/issues/new?title=${encodeURIComponent('poke')}`;
   return {
     body: [`<!-- v:${hashOf(svgs.light, svgs.dark)} -->`, `<p>${themed('poke', svgs, { href })}</p>`].join('\n'),

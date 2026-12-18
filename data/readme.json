@@ -31,7 +31,7 @@
   "labels": [
     {
       "id": "auto",
-      "label": "auto, daily",
+      "label": "updates daily",
       "color": "#1F4D3A"
     },
     {
@@ -74,22 +74,37 @@
       "label": "quote"
     }
   ],
-  "refreshed": "Everything marked auto is rewritten by a scheduled workflow. Last refreshed: {time}.",
+  "languagePill": "Today's language: {label}",
+  "refreshed": "A scheduled workflow refreshes the sections with a daily label. Last refreshed: {time}.",
   "pushed": "pushed {date}",
   "connect4": {
     "title": "Play Connect Four with me",
     "intro": "Click a column number to drop your disc. Anyone can join.",
     "counts": {
-      "moves": "{count} moves so far",
-      "games": "{count} games finished"
+      "moves": "{count} so far",
+      "games": "{count} finished"
+    },
+    "units": {
+      "move": [
+        "move",
+        "moves"
+      ],
+      "game": [
+        "game",
+        "games"
+      ]
     }
   },
   "poke": {
-    "text": "This README has been poked {count} times.",
+    "text": "This README has been poked {count} {unit}.",
     "button": {
       "label": "Poke it",
       "color": "#3A3F47"
-    }
+    },
+    "unit": [
+      "time",
+      "times"
+    ]
   },
   "ask": {
     "title": "Ask me anything",

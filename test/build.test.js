@@ -308,7 +308,7 @@ test('every image comes as a dark and a light version, each shown by one theme o
   const byName = new Map();
   for (const [, name, theme] of imgs) byName.set(name, [...(byName.get(name) ?? []), theme]);
   assert.ok(byName.size >= 20);
-  // A name may repeat (the "auto, daily" label sits on three headings), but always as dark, light pairs.
+  // A name may repeat (the "updates daily" label sits on three headings), but always as dark, light pairs.
   for (const [name, themes] of byName) {
     assert.deepEqual(themes, themes.map((_, i) => (i % 2 === 0 ? 'dark' : 'light')), `${name}: dark then light`);
   }
@@ -347,7 +347,7 @@ test('the language pill sits on the About me heading line', async () => {
   const language = pickLanguage(NOW);
   const heading = block(out.readme, 'language').split('\n').find((l) => l.startsWith('<h3>'));
   assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <img`));
-  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="absmiddle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></h3>$`));
+  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="absmiddle" alt="${COPY.languagePill.replace('{label}', language.label).replace(/'/g, '&#39;').replace(/[+()]/g, '\\$&')}"></h3>$`));
 });
 
 test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {
@@ -426,7 +426,7 @@ test('the Connect Four links follow the turn', async () => {
   const moved = applyDrop(STATE, 'ada', 'red', 4);
   const blue = await run({}, { state: moved });
   assert.match(block(blue.readme, 'connect4'), /title=connect4%7Cdrop%7Cblue%7C4#gh-dark-mode-only"/);
-  assert.match(svgText(blue.assets['connect4-text.dark.svg']), /1 moves so far\./);
+  assert.match(svgText(blue.assets['connect4-text.dark.svg']), /1 move so far\./);
   assert.notEqual(blue.assets['connect4-col-4.dark.svg'], red.assets['connect4-col-4.dark.svg']);
 });
 
@@ -471,6 +471,29 @@ test('the poke block is one card image, linked to a prefilled poke issue, with t
   assert.doesNotMatch(poke, /body=/);
   assert.match(out.assets['poke.dark.svg'], /poked <tspan class="n">12<\/tspan> times\./);
   assert.ok(out.assets['poke.light.svg'].includes(`>${COPY.poke.button.label}</text>`));
+});
+
+test('counts use the singular for exactly one', async () => {
+  const one = await run({}, { state: { ...structuredClone(STATE), pokes: 1, moves: 1, games: 1 } });
+  assert.match(one.assets['poke.dark.svg'], /poked <tspan class="n">1<\/tspan> time\./);
+  assert.match(svgText(one.assets['connect4-text.dark.svg']), /1 move so far, 1 game finished\./);
+  const none = await run({}, { state: { ...structuredClone(STATE), pokes: 0, moves: 0, games: 2 } });
+  assert.match(none.assets['poke.dark.svg'], /poked <tspan class="n">0<\/tspan> times\./);
+  assert.match(svgText(none.assets['connect4-text.dark.svg']), /2 games finished\./);
+});
+
+test('a new board shows no counts, and a zero is left out of the sentence', async () => {
+  const fresh = svgText((await run({}, { state: structuredClone(STATE) })).assets['connect4-text.dark.svg']);
+  assert.match(fresh, /Anyone can join\./);
+  assert.doesNotMatch(fresh, /so far|finished|\b0\b/);
+  const midgame = svgText((await run({}, { state: { ...structuredClone(STATE), moves: 3, games: 0 } })).assets['connect4-text.dark.svg']);
+  assert.match(midgame, /3 moves so far\./);
+  assert.doesNotMatch(midgame, /finished/);
+});
+
+test('the footer names the daily label, not a word the labels no longer use', () => {
+  assert.ok(COPY.refreshed.includes('daily label'));
+  assert.ok(COPY.labels.every((l) => /daily/.test(l.label)));
 });
 
 test('the poke block follows the state and stays put without one', async () => {

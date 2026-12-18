@@ -18,8 +18,8 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:5dfccff6f15c -->
-<h3>About me, as code <img src="assets/language.dark.svg#gh-dark-mode-only" width="168" height="22" align="absmiddle" alt="Language of the day: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="168" height="22" align="absmiddle" alt="Language of the day: C++"></h3>
+<!-- v:a03b7f85bfc9 -->
+<h3>About me, as code <img src="assets/language.dark.svg#gh-dark-mode-only" width="151" height="22" align="absmiddle" alt="Today&#39;s language: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="151" height="22" align="absmiddle" alt="Today&#39;s language: C++"></h3>
 
 ```cpp
 #include <optional>
@@ -49,7 +49,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:language:end -->
 
 <!-- auto:heading-writing:start -->
-<h3>Latest writing <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
+<h3>Latest writing <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"></h3>
 <!-- auto:heading-writing:end -->
 
 <!-- auto:writing:start -->
@@ -61,7 +61,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:writing:end -->
 
 <!-- auto:heading-shipped:start -->
-<h3>Recently shipped <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
+<h3>Recently shipped <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"></h3>
 <!-- auto:heading-shipped:end -->
 
 <!-- auto:shipped:start -->
@@ -72,7 +72,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:shipped:end -->
 
 <!-- auto:heading-snake:start -->
-<h3>GitHub activity <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
+<h3>GitHub activity <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="97" height="20" align="absmiddle" alt="updates daily"></h3>
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
@@ -106,8 +106,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 10:31 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 10:44 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
-<!-- v:2a9e4bc67a55 -->
+<!-- v:459f5ee892f1 -->
 <!-- auto:static:end -->

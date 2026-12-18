@@ -43,7 +43,7 @@ function allOutputs() {
       tags: Array.from({ length: 50 }, (_, i) => `tag${i}`),
       date: article.date,
     }),
-    pill: renderPill('Python'),
+    pill: renderPill('Python', 'Today is {label}'),
   };
 }
 
@@ -163,9 +163,9 @@ test('renderTiles formats 7209 as 7,209 with the four labels', () => {
   }
 });
 
-test('renderPill shows the language of the day, escaped and bounded', () => {
-  assert.ok(renderPill('Python').dark.includes('Language of the day: Python'));
-  const odd = renderPill('C<&>' + 'z'.repeat(300));
+test('renderPill puts the label into its template, escaped and bounded', () => {
+  assert.ok(renderPill('Python', 'Today is {label}').dark.includes('Today is Python'));
+  const odd = renderPill('C<&>' + 'z'.repeat(300), 'Today is {label}');
   assert.ok(odd.dark.includes('C&lt;&amp;&gt;'));
   const { w } = viewBox(odd.dark);
   assert.ok(w <= 400);
