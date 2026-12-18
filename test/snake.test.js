@@ -11,21 +11,21 @@ const GITHUB = {
   light: ['#EFF2F5', '#ACEEBB', '#4AC26B', '#2DA44E', '#116329'],
 };
 
-test('renderSnake draws 371 squares in a 53 by 7 grid, a legend and a seven-square snake, both themes, well formed', () => {
+test('renderSnake draws 371 squares in a 53 by 7 grid across 760 px, a legend and a seven-square snake, both themes, well formed', () => {
   const svgs = renderSnake(levels);
   for (const theme of ['light', 'dark']) {
     const svg = svgs[theme];
-    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="686" height="110" viewBox="0 0 686 110" role="img"><title>[^<]+<\/title>/);
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="760" height="122" viewBox="0 0 760 122" role="img"><title>[^<]+<\/title>/);
     assert.equal(svg.match(/<svg/g).length, 1);
     assert.equal((svg.match(/<rect class="l[0-4]/g) ?? []).length, 371);
     assert.equal((svg.match(/<rect class="sg /g) ?? []).length, BODY + 1);
     assert.equal((svg.match(/class="sg sh"/g) ?? []).length, 1, 'one head');
     assert.doesNotMatch(svg, /href|url\(|@import|<image|<script|<animate|<set\b|http:\/\/(?!www\.w3\.org)/);
-    const spots = [...svg.matchAll(/<rect class="l\d[^"]*" x="(\d+)" y="(\d+)" width="10" height="10" rx="2"/g)];
-    assert.equal(spots.length, 371, 'GitHub squares: 10 px with 2 px corners');
+    const spots = [...svg.matchAll(/<rect class="l\d[^"]*" x="([\d.]+)" y="([\d.]+)" width="11.4" height="11.4" rx="2"/g)];
+    assert.equal(spots.length, 371, 'squares of 11.4 px with 2 px corners, 3 px apart');
     assert.equal(new Set(spots.map((m) => m[1])).size, 53);
     assert.equal(new Set(spots.map((m) => m[2])).size, 7);
-    assert.deepEqual([...new Set(spots.map((m) => Number(m[1])))].slice(0, 3), [0, 13, 26], 'a 13 px pitch');
+    assert.deepEqual([...new Set(spots.map((m) => Number(m[1])))].slice(0, 3), [0, 14.4, 28.79], 'a 14.4 px pitch: 53 squares and 52 gaps of 3 px fill 760 px');
   }
 });
 
@@ -35,7 +35,7 @@ test('the legend reads Less to More with GitHub\'s five levels, and there are no
     assert.equal((svg.match(/<text /g) ?? []).length, 2);
     assert.match(svg, />Less<\/text>/);
     assert.match(svg, />More<\/text>/);
-    const legend = /<g transform="translate\((\d+),98\)">(.*?)<\/g>/.exec(svg)[2];
+    const legend = /<g transform="translate\(([\d.]+),107\.77\)">(.*?)<\/g>/.exec(svg)[2];
     assert.deepEqual([...legend.matchAll(/fill="(#[0-9A-F]{6})"/g)].map((m) => m[1]), GITHUB[theme]);
     assert.doesNotMatch(svg, />(?:Mon|Wed|Fri|Dec|Jan)</);
   }
@@ -88,7 +88,7 @@ test('days without a square get none and the snake never walks over them', () =>
   const cal = calendar((w, d) => (w === 52 && d === 6 ? null : (w === 52 && d === 5 ? 3 : 0)));
   const svg = renderSnake(cal).dark;
   assert.equal((svg.match(/<rect class="l[0-4]/g) ?? []).length, 370);
-  assert.doesNotMatch(svg, /<rect class="l\d[^"]*" x="676" y="78"/, 'no square for the missing Saturday');
+  assert.doesNotMatch(svg, /<rect class="l\d[^"]*" x="748\.6" y="86\.38"/, 'no square for the missing Saturday');
   assert.ok(routeOf(cal).every(([w, d]) => !(w === 52 && d === 6)));
   // Weeks before the page starts: the route starts at the first square that exists.
   const padded = calendar((w, d) => (w < 3 ? null : (w === 10 && d === 2 ? 4 : 0)));
@@ -112,7 +112,7 @@ test('every lit square is eaten once and all of them come back at the same momen
 test('the snake is gone before the squares fade back, and moves on one shared route', () => {
   const { dark } = renderSnake(levels);
   const moves = /@keyframes mv\{([^@]*)\}@keyframes k1\{/.exec(dark)[1];
-  const stops = [...moves.matchAll(/([\d.]+)%\{transform:translate\((\d+)px,(\d+)px\)(;opacity:(\d))?\}/g)];
+  const stops = [...moves.matchAll(/([\d.]+)%\{transform:translate\(([\d.]+)px,([\d.]+)px\)(;opacity:(\d))?\}/g)];
   const path = routeOf(levels);
   assert.equal(stops.length, path.length + 1);
   const hide = stops.at(-1);
@@ -144,8 +144,8 @@ test('renderSnake treats unknown levels as empty and rejects a wrong shape', () 
   odd[0][2] = 'x';
   const svg = renderSnake(odd).dark;
   assert.match(svg, /<rect class="l0" x="0" y="0"/);
-  assert.match(svg, /<rect class="l0" x="0" y="13"/);
-  assert.match(svg, /<rect class="l0" x="0" y="26"/);
+  assert.match(svg, /<rect class="l0" x="0" y="14.4"/);
+  assert.match(svg, /<rect class="l0" x="0" y="28.79"/);
   assert.throws(() => renderSnake(levels.slice(1)), TypeError);
   assert.throws(() => renderSnake(levels.map((w) => w.slice(1))), TypeError);
   assert.throws(() => renderSnake(null), TypeError);

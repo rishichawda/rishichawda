@@ -1,6 +1,6 @@
 // "GitHub activity": the last 53 weeks of the contribution calendar drawn the
-// way GitHub draws it (10 px squares with 3 px gaps, five levels, a Less to More
-// legend) with a snake that eats its way through the lit squares. The snake heads
+// way GitHub draws it (squares with 3 px gaps and 2 px corners, five levels, a
+// Less to More legend), stretched to the 760 px width of the other blocks, with a snake that eats its way through the lit squares. The snake heads
 // for the nearest lit square, goes around its own body, and disappears after the
 // last one; then every square fades back at the same moment and the loop starts
 // again. Plain CSS keyframes, no script and no external resources. With reduced
@@ -10,14 +10,17 @@ import { FONT_SANS } from './theme.js';
 
 const WEEKS = 53;
 const DAYS = 7;
-const CELL = 10;
+// The image is as wide as the tiles and cards above and below it, so the squares
+// are not GitHub's 10 px but whatever fills that width with GitHub's 3 px gaps.
+const WIDTH = 760;
 const GAP = 3;
-const PITCH = CELL + GAP;
-const GRID_WIDTH = WEEKS * PITCH - GAP;
+const PITCH = (WIDTH + GAP) / WEEKS;
+const CELL = PITCH - GAP;
 const GRID_HEIGHT = DAYS * PITCH - GAP;
 const LEGEND_TOP = GRID_HEIGHT + 10;
-const WIDTH = GRID_WIDTH;
-const HEIGHT = LEGEND_TOP + CELL + 2;
+const HEIGHT = Math.ceil(LEGEND_TOP + CELL + 2);
+// Two decimals are plenty for positions and keep the file small.
+const r2 = (value) => +value.toFixed(2);
 // Squares behind the head.
 const BODY = 6;
 const STEP_SECONDS = 0.06;
@@ -100,13 +103,13 @@ export function routeOf(levels) {
 }
 
 function legend(c) {
-  const squares = c.levels.map((color, i) => `<rect x="${i * PITCH}" y="0" width="${CELL}" height="${CELL}" rx="2" fill="${color}"/>`).join('');
+  const squares = c.levels.map((color, i) => `<rect x="${r2(i * PITCH)}" y="0" width="${r2(CELL)}" height="${r2(CELL)}" rx="2" fill="${color}"/>`).join('');
   const blockWidth = c.levels.length * PITCH - GAP;
   const left = WIDTH - 34 - blockWidth;
   const mid = LEGEND_TOP + CELL / 2;
-  return `<text x="${left - 4}" y="${mid}" text-anchor="end" dominant-baseline="central">Less</text>`
-    + `<g transform="translate(${left},${LEGEND_TOP})">${squares}</g>`
-    + `<text x="${left + blockWidth + 4}" y="${mid}" dominant-baseline="central">More</text>`;
+  return `<text x="${r2(left - 4)}" y="${r2(mid)}" text-anchor="end" dominant-baseline="central">Less</text>`
+    + `<g transform="translate(${r2(left)},${r2(LEGEND_TOP)})">${squares}</g>`
+    + `<text x="${r2(left + blockWidth + 4)}" y="${r2(mid)}" dominant-baseline="central">More</text>`;
 }
 
 function render(levels, path, theme) {
@@ -117,7 +120,7 @@ function render(levels, path, theme) {
   const fadeTo = fadeFrom + FADE;
   const total = fadeTo + HOLD;
   const pct = (seconds) => +((seconds / total) * 100).toFixed(3);
-  const px = ([week, day]) => `translate(${week * PITCH}px,${day * PITCH}px)`;
+  const px = ([week, day]) => `translate(${r2(week * PITCH)}px,${r2(day * PITCH)}px)`;
 
   // The first step that reaches each lit square eats it.
   const eatenAt = new Map();
@@ -133,7 +136,7 @@ function render(levels, path, theme) {
       const level = levels[week][day];
       if (level === null) continue;
       const base = `<rect class="l${level}`;
-      const geometry = `x="${week * PITCH}" y="${day * PITCH}" width="${CELL}" height="${CELL}" rx="2"`;
+      const geometry = `x="${r2(week * PITCH)}" y="${r2(day * PITCH)}" width="${r2(CELL)}" height="${r2(CELL)}" rx="2"`;
       const step = eatenAt.get(keyOf(week, day));
       if (step === undefined) {
         cells.push(`${base}" ${geometry}/>`);
@@ -155,7 +158,7 @@ function render(levels, path, theme) {
   moves.push(`${pct(hideAt)}%{transform:${px(path[last])};opacity:0}`);
   const segment = (j) => {
     const still = path[Math.min(BODY - j, last)];
-    return `<rect class="sg ${j === 0 ? 'sh' : 'sb'}" x="0" y="0" width="${CELL}" height="${CELL}" rx="2"`
+    return `<rect class="sg ${j === 0 ? 'sh' : 'sb'}" x="0" y="0" width="${r2(CELL)}" height="${r2(CELL)}" rx="2"`
       + ` style="transform:${px(still)};animation-delay:${(j * STEP_SECONDS).toFixed(2)}s"/>`;
   };
   const snake = Array.from({ length: BODY + 1 }, (_, i) => segment(BODY - i));

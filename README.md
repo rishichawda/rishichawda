@@ -76,8 +76,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:99e26c5bcd9b -->
-<p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="686" height="110" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="686" height="110" alt="Contribution squares for the last year, with a snake"></p>
+<!-- v:35763cfc9700 -->
+<p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="760" height="122" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="760" height="122" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
 <!-- auto:connect4:start -->
@@ -106,7 +106,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 11:57 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 12:19 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:459f5ee892f1 -->
