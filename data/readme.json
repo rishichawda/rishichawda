@@ -117,5 +117,13 @@
     }
   ],
   "refreshed": "Everything marked auto is rewritten by a scheduled workflow. Last refreshed: {time}.",
-  "pushed": "pushed {date}"
+  "pushed": "pushed {date}",
+  "connect4": {
+    "title": "Play Connect Four with me",
+    "intro": "Click a column number to drop your disc. Anyone can join.",
+    "counts": {
+      "moves": "{count} moves so far",
+      "games": "{count} games finished"
+    }
+  }
 }

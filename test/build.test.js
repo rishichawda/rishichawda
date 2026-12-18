@@ -8,13 +8,14 @@ import { build } from '../src/build.js';
 import { renderLinkPill } from '../src/render/linkpill.js';
 import { replaceBlock } from '../src/markers.js';
 import { LANGUAGES, loadSnippet, pickLanguage } from '../src/language.js';
+import { applyDrop } from '../src/connect4.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
 const config = JSON.parse(readFileSync(join(root, 'data', 'config.json'), 'utf8'));
 const AUTO_BLOCKS = ['tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
-  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote'];
+  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4'];
 const COPY = JSON.parse(readFileSync(join(root, 'data', 'readme.json'), 'utf8'));
 // The committed README with every block this build fills emptied, so the tests
 // do not depend on whatever data the README was last built from.
@@ -28,6 +29,7 @@ const INDEX = fixture('index.json');
 const REPOS = fixture('repos.json');
 const CONTRIB = JSON.parse(fixture('contrib.json'));
 const NOW = new Date('2026-12-18T06:00:00Z');
+const STATE = JSON.parse(readFileSync(join(root, 'data', 'state.json'), 'utf8'));
 
 // A fake fetch that serves the synthetic fixtures. `overrides` maps a key
 // (feed, index, repos, graphql) to a body string or to a status number.
@@ -71,7 +73,7 @@ function block(text, name) {
 }
 
 const run = (overrides = {}, extra = {}) =>
-  build({ fetch: fakeFetch(overrides), now: NOW, readme: template, token: 'synthetic-token', ...extra });
+  build({ fetch: fakeFetch(overrides), now: NOW, readme: template, token: 'synthetic-token', state: STATE, ...extra });
 
 test('fills every auto block', async () => {
   const out = await run();
@@ -100,7 +102,7 @@ test('fills every auto block', async () => {
     }
   }
   // Interactive blocks are left for later tasks and keep the board's placeholder.
-  for (const name of ['snake', 'connect4', 'poke']) {
+  for (const name of ['snake', 'poke']) {
     assert.equal(block(out.readme, name), block(template, name));
   }
 });
@@ -147,7 +149,7 @@ test('a garbage feed or index body changes nothing', async () => {
 test('changed is false when nothing differs', async () => {
   const first = await run();
   const later = new Date('2026-12-18T21:30:00Z');
-  const second = await build({ fetch: fakeFetch(), now: later, readme: first.readme, token: 't' });
+  const second = await build({ fetch: fakeFetch(), now: later, readme: first.readme, token: 't', state: STATE });
   assert.equal(second.changed, false);
   assert.equal(second.readme, first.readme);
   assert.deepEqual(second.assets, first.assets);
@@ -361,4 +363,71 @@ test('renderLinkPill supports themed colors and round chips', () => {
   assert.match(chip.dark, /fill="#2B2F36"/);
   assert.match(chip.dark, /font-weight:400;fill:#E6E6E1/);
   assert.throws(() => renderLinkPill('x', { light: '#fff', dark: '#000000' }), /#RRGGBB/);
+});
+
+test('the Connect Four block is filled from the state: board, counts and column links', async () => {
+  const state = { ...structuredClone(STATE), moves: 7, games: 3, turn: 'blue' };
+  const out = await run({}, { state });
+  const c4 = block(out.readme, 'connect4');
+  assert.match(c4, new RegExp(`${COPY.connect4.title}`));
+  assert.match(c4, /7 moves so far, 3 games finished\./);
+  assert.match(c4, /srcset="assets\/connect4\.dark\.svg"/);
+  const links = [...c4.matchAll(/<a href="([^"]*)"><picture>/g)].map((m) => m[1]);
+  assert.equal(links.length, 7);
+  links.forEach((href, i) => {
+    assert.equal(
+      href,
+      `https://github.com/${config.login}/${config.login}/issues/new?title=connect4%7Cdrop%7Cblue%7C${i + 1}`,
+    );
+    assert.doesNotMatch(href, /body=/);
+  });
+  // Chips sit side by side with no whitespace between them so they line up with the board.
+  assert.doesNotMatch(c4, /<\/a>\s+<a /);
+  assert.match(c4, /<td nowrap><a href=/);
+  for (let column = 1; column <= 7; column += 1) {
+    assert.ok(out.assets[`connect4-col-${column}.light.svg`] && out.assets[`connect4-col-${column}.dark.svg`]);
+  }
+  assert.ok(out.assets['connect4.light.svg'] && out.assets['connect4.dark.svg']);
+});
+
+test('the Connect Four links follow the turn', async () => {
+  const red = await run({}, { state: STATE });
+  assert.match(block(red.readme, 'connect4'), /title=connect4%7Cdrop%7Cred%7C1"/);
+  const moved = applyDrop(STATE, 'ada', 'red', 4);
+  const blue = await run({}, { state: moved });
+  assert.match(block(blue.readme, 'connect4'), /title=connect4%7Cdrop%7Cblue%7C4"/);
+  assert.match(block(blue.readme, 'connect4'), /1 moves so far\./);
+  assert.notEqual(blue.assets['connect4.dark.svg'], red.assets['connect4.dark.svg']);
+});
+
+test('an absent or invalid state leaves the Connect Four block unchanged', async () => {
+  const first = await run({}, { state: { ...structuredClone(STATE), moves: 5 } });
+  for (const state of [undefined, { nope: true }, { ...structuredClone(STATE), turn: 'green' }]) {
+    const second = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state });
+    assert.equal(block(second.readme, 'connect4'), block(first.readme, 'connect4'));
+    assert.equal(second.assets['connect4.light.svg'], undefined);
+    assert.equal(second.readme, first.readme);
+    assert.equal(second.changed, false);
+  }
+});
+
+test('the Connect Four block changes only when the state does', async () => {
+  const first = await run();
+  const same = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: STATE });
+  assert.equal(same.changed, false);
+  const moved = await build({
+    fetch: fakeFetch(),
+    now: NOW,
+    readme: first.readme,
+    token: 't',
+    state: applyDrop(STATE, 'ada', 'red', 1),
+  });
+  assert.equal(moved.changed, true);
+  assert.notEqual(block(moved.readme, 'connect4'), block(first.readme, 'connect4'));
+  assert.notEqual(moved.assets['connect4.light.svg'], first.assets['connect4.light.svg']);
+});
+
+test('the Connect Four copy comes from data/readme.json, not the README template', () => {
+  assert.ok(!template.includes(COPY.connect4.title));
+  assert.ok(!template.includes(COPY.connect4.intro));
 });

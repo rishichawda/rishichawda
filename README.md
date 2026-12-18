@@ -86,10 +86,11 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:snake:end -->
 
 <!-- auto:connect4:start -->
+<!-- v:2957fabf5bf7 -->
 <table>
 <tr>
-<td><sub>1 2 3 4 5 6 7</sub></td>
-<td><b>Play Connect Four with me</b><br>Click a column number to drop your disc. Anyone can join. [N] moves so far, [N] games finished.</td>
+<td nowrap><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C1"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-1.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-1.light.svg"><img src="assets/connect4-col-1.light.svg" width="34" alt="Column 1"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C2"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-2.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-2.light.svg"><img src="assets/connect4-col-2.light.svg" width="34" alt="Column 2"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C3"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-3.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-3.light.svg"><img src="assets/connect4-col-3.light.svg" width="34" alt="Column 3"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C4"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-4.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-4.light.svg"><img src="assets/connect4-col-4.light.svg" width="34" alt="Column 4"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C5"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-5.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-5.light.svg"><img src="assets/connect4-col-5.light.svg" width="34" alt="Column 5"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C6"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-6.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-6.light.svg"><img src="assets/connect4-col-6.light.svg" width="34" alt="Column 6"></picture></a><a href="https://github.com/rishichawda/rishichawda/issues/new?title=connect4%7Cdrop%7Cred%7C7"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4-col-7.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4-col-7.light.svg"><img src="assets/connect4-col-7.light.svg" width="34" alt="Column 7"></picture></a><br><picture><source media="(prefers-color-scheme: dark)" srcset="assets/connect4.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/connect4.light.svg"><img src="assets/connect4.light.svg" width="238" alt="Connect Four board: 0 red discs, 0 yellow discs, red to drop next"></picture></td>
+<td><b>Play Connect Four with me</b><br>Click a column number to drop your disc. Anyone can join.</td>
 </tr>
 </table>
 <!-- auto:connect4:end -->
@@ -132,7 +133,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 08:30 UTC.</sub></p>
+<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 09:08 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:b19789e89b41 -->

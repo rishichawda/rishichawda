@@ -12,6 +12,7 @@ import { parseFeed } from './sources/feed.js';
 import { parseIndex, pickQuote } from './sources/index.js';
 import { fetchContributions, fetchRepos, pickShipped } from './sources/github.js';
 import { loadSnippet, pickLanguage } from './language.js';
+import { loadState, validateState } from './state.js';
 import { esc } from './render/escape.js';
 import { renderBanner } from './render/banner.js';
 import { renderAscii } from './render/ascii.js';
@@ -20,6 +21,7 @@ import { renderTiles } from './render/tiles.js';
 import { renderCard } from './render/card.js';
 import { renderPill } from './render/pill.js';
 import { renderLinkPill } from './render/linkpill.js';
+import { renderBoard, renderColumnChip } from './render/connect4.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
 const copy = JSON.parse(readRepoText('data', 'readme.json'));
@@ -27,6 +29,7 @@ const copy = JSON.parse(readRepoText('data', 'readme.json'));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LIST_LENGTH = 3;
 const SHIPPED = 3;
+const COLUMNS = 7;
 
 // Markdown punctuation as numeric entities, on top of the HTML escapes, so a
 // string stays literal even if it ever lands outside an HTML block.
@@ -220,6 +223,45 @@ async function quoteSection(indexPromise, now) {
   return { body: `<p><em>${text(quote.text)}</em><br>\n<sub>${text(quote.author)}</sub></p>`, assets: {} };
 }
 
+// The Connect Four row: a chip per column, each a link to a prefilled new issue
+// for the side whose turn it is, above the board. The chips share the board's
+// column pitch and sit side by side without whitespace, so they line up with
+// its columns. The link carries only a title; the issue workflow reads nothing else.
+function connect4Section(state) {
+  validateState(state);
+  const login = encodeURIComponent(config.login);
+  const board = renderBoard(state);
+  const assets = {};
+  addAssets(assets, 'connect4', board);
+  const chips = [];
+  for (let column = 1; column <= COLUMNS; column += 1) {
+    const svgs = renderColumnChip(column);
+    const name = `connect4-col-${column}`;
+    addAssets(assets, name, svgs);
+    const title = encodeURIComponent(`connect4|drop|${state.turn}|${column}`);
+    chips.push(`<a href="https://github.com/${login}/${login}/issues/new?title=${title}">${picture(name, svgs)}</a>`);
+  }
+  const names = Object.keys(assets).sort();
+  // A count of zero is left out; with both at zero there is no counts sentence.
+  const counts = [];
+  if (state.moves > 0) counts.push(copy.connect4.counts.moves.replace('{count}', state.moves));
+  if (state.games > 0) counts.push(copy.connect4.counts.games.replace('{count}', state.games));
+  const sentence = counts.length > 0 ? ` ${counts.join(', ')}.` : '';
+  return {
+    body: [
+      `<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`,
+      '<table>',
+      '<tr>',
+      // nowrap keeps the seven chips on one line above the board.
+      `<td nowrap>${chips.join('')}<br>${picture('connect4', board)}</td>`,
+      `<td><b>${text(copy.connect4.title)}</b><br>${text(copy.connect4.intro)}${text(sentence)}</td>`,
+      '</tr>',
+      '</table>',
+    ].join('\n'),
+    assets,
+  };
+}
+
 // Resolves to the section, or to null when its source failed.
 async function settle(promise) {
   try {
@@ -229,12 +271,14 @@ async function settle(promise) {
   }
 }
 
-export async function build({ fetch: doFetch, now, readme, token }) {
+export async function build({ fetch: doFetch, now, readme, token, state }) {
   const indexPromise = loadIndex(doFetch);
   indexPromise.catch(() => {});
   const sections = {
     static: await settle(Promise.resolve().then(staticSection)),
     language: await settle(Promise.resolve().then(() => languageSection(now))),
+    // Without a usable state the block keeps whatever it showed before.
+    connect4: state === undefined ? null : await settle(Promise.resolve().then(() => connect4Section(state))),
   };
   const [tiles, writing, shipped, quote] = await Promise.all([
     settle(tilesSection(indexPromise, doFetch, token)),
@@ -265,7 +309,13 @@ const ASSET_NAME = /^[a-z0-9-]+\.(?:light|dark)\.svg$/;
 
 async function main() {
   const readme = readRepoText('README.md');
-  const result = await build({ fetch: fetchPublic, now: new Date(), readme, token: process.env.GITHUB_TOKEN });
+  let state;
+  try {
+    state = loadState();
+  } catch {
+    state = undefined;
+  }
+  const result = await build({ fetch: fetchPublic, now: new Date(), readme, token: process.env.GITHUB_TOKEN, state });
   const names = Object.keys(result.assets);
   for (const name of names) {
     if (!ASSET_NAME.test(name)) throw new Error('bad asset name');
