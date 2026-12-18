@@ -19,6 +19,8 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
+<!-- v:92baebbb862e -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="assets/tiles.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/tiles.light.svg"><img src="assets/tiles.light.svg" width="760" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 7,225 contributions on GitHub"></picture></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
@@ -83,6 +85,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
+<!-- v:410794d8e0d0 -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="assets/snake.dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/snake.light.svg"><img src="assets/snake.light.svg" width="758" alt="Contribution squares for the last 40 weeks, with a snake"></picture></p>
 <!-- auto:snake:end -->
 
 <!-- auto:connect4:start -->
@@ -134,7 +138,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 09:12 UTC.</sub></p>
+<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 09:41 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:b19789e89b41 -->

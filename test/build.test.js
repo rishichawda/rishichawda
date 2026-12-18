@@ -15,7 +15,7 @@ const root = join(here, '..');
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
 const config = JSON.parse(readFileSync(join(root, 'data', 'config.json'), 'utf8'));
 const AUTO_BLOCKS = ['tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
-  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4', 'poke'];
+  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4', 'poke', 'snake'];
 const COPY = JSON.parse(readFileSync(join(root, 'data', 'readme.json'), 'utf8'));
 // The committed README with every block this build fills emptied, so the tests
 // do not depend on whatever data the README was last built from.
@@ -29,6 +29,24 @@ const INDEX = fixture('index.json');
 const REPOS = fixture('repos.json');
 const CONTRIB = JSON.parse(fixture('contrib.json'));
 const NOW = new Date('2026-12-18T06:00:00Z');
+// A synthetic contribution calendar: 41 weeks, level (week + day) % 4.
+const LEVEL_NAMES = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE'];
+const CALENDAR = {
+  data: {
+    user: {
+      contributionsCollection: {
+        contributionCalendar: {
+          weeks: Array.from({ length: 41 }, (_, w) => ({
+            contributionDays: Array.from({ length: 7 }, (_, d) => ({
+              weekday: d,
+              contributionLevel: LEVEL_NAMES[(w + d) % 4],
+            })),
+          })),
+        },
+      },
+    },
+  },
+};
 const STATE = JSON.parse(readFileSync(join(root, 'data', 'state.json'), 'utf8'));
 
 // A fake fetch that serves the synthetic fixtures. `overrides` maps a key
@@ -48,7 +66,8 @@ function fakeFetch(overrides = {}) {
     if (url === 'https://api.github.com/graphql') {
       const { query, variables } = JSON.parse(init.body);
       let body;
-      if (query.includes('createdAt')) body = CONTRIB.user;
+      if (query.includes('contributionLevel')) body = CALENDAR;
+      else if (query.includes('createdAt')) body = CONTRIB.user;
       else {
         const year = new Date(variables.from).getUTCFullYear();
         body = CONTRIB.years[year] ?? {
@@ -100,10 +119,6 @@ test('fills every auto block', async () => {
       assert.ok(out.assets[key]?.startsWith('<svg'), `${key} produced`);
       assert.ok(out.readme.includes(`assets/${key}`), `${key} referenced by the README`);
     }
-  }
-  // Interactive blocks are left for later tasks and keep the board's placeholder.
-  for (const name of ['snake']) {
-    assert.equal(block(out.readme, name), block(template, name));
   }
 });
 
@@ -460,4 +475,18 @@ test('the poke block follows the state and stays put without one', async () => {
 test('the poke copy comes from data/readme.json, not the README template', () => {
   assert.ok(!template.includes(COPY.poke.text.split('{count}')[0].trim()));
   assert.ok(!template.includes(COPY.poke.button.label));
+});
+
+test('the snake block shows the calendar squares and stays put when the calendar fails or there is no token', async () => {
+  const first = await run();
+  assert.match(block(first.readme, 'snake'), /srcset="assets\/snake\.dark\.svg"/);
+  assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l\d"/g) ?? []).length, 280);
+  const failed = await build({ fetch: fakeFetch({ graphql: 502 }), now: NOW, readme: first.readme, token: 't', state: STATE });
+  assert.equal(block(failed.readme, 'snake'), block(first.readme, 'snake'));
+  assert.equal(failed.assets['snake.dark.svg'], undefined);
+  const noToken = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: STATE });
+  assert.equal(block(noToken.readme, 'snake'), block(first.readme, 'snake'));
+  assert.equal(noToken.assets['snake.light.svg'], undefined);
+  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: STATE });
+  assert.equal(again.changed, false);
 });

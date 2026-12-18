@@ -85,3 +85,43 @@ export async function fetchContributions(token, doFetch = fetchPublic) {
   }
   return sumContributions(years);
 }
+
+const calendarQuery =
+  'query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){' +
+  'contributionsCollection(from:$from,to:$to){contributionCalendar{weeks{contributionDays{weekday contributionLevel}}}}}}';
+const LEVELS = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 3 };
+const WINDOW_DAYS = 300;
+export const CALENDAR_WEEKS = 40;
+
+// The contribution calendar for the last 40 weeks as levels only (0 to 3), one
+// array of 7 per week (Sunday first). No counts, dates or repository names are
+// read out of the response, so nothing but the level of each day is kept.
+export async function fetchCalendar(token, now, doFetch = fetchPublic) {
+  if (!token) throw new Error('token required');
+  if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw new Error('invalid date');
+  const from = new Date(now.getTime() - WINDOW_DAYS * 86_400_000);
+  const data = await graphql(
+    token,
+    calendarQuery,
+    { login: config.login, from: from.toISOString(), to: now.toISOString() },
+    doFetch,
+  );
+  const weeks = data.user?.contributionsCollection?.contributionCalendar?.weeks;
+  if (!Array.isArray(weeks)) throw new Error('graphql error');
+  const grid = weeks.map((week) => {
+    const column = Array(7).fill(0);
+    if (!Array.isArray(week?.contributionDays)) throw new Error('graphql error');
+    for (const day of week.contributionDays) {
+      const level = day?.contributionLevel;
+      if (!Number.isInteger(day?.weekday) || day.weekday < 0 || day.weekday > 6
+        || typeof level !== 'string' || !Object.hasOwn(LEVELS, level)) {
+        throw new Error('graphql error');
+      }
+      column[day.weekday] = LEVELS[level];
+    }
+    return column;
+  });
+  const recent = grid.slice(-CALENDAR_WEEKS);
+  while (recent.length < CALENDAR_WEEKS) recent.unshift(Array(7).fill(0));
+  return recent;
+}

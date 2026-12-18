@@ -10,7 +10,7 @@ import { fetchPublic, log } from './net.js';
 import { replaceBlock } from './markers.js';
 import { parseFeed } from './sources/feed.js';
 import { parseIndex, pickQuote } from './sources/index.js';
-import { fetchContributions, fetchRepos, pickShipped } from './sources/github.js';
+import { fetchCalendar, fetchContributions, fetchRepos, pickShipped } from './sources/github.js';
 import { loadSnippet, pickLanguage } from './language.js';
 import { loadState, validateState } from './state.js';
 import { esc } from './render/escape.js';
@@ -22,6 +22,7 @@ import { renderCard } from './render/card.js';
 import { renderPill } from './render/pill.js';
 import { renderLinkPill } from './render/linkpill.js';
 import { renderBoard, renderColumnChip } from './render/connect4.js';
+import { renderSnake } from './render/snake.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
 const copy = JSON.parse(readRepoText('data', 'readme.json'));
@@ -217,6 +218,14 @@ async function tilesSection(indexPromise, doFetch, token) {
   };
 }
 
+async function snakeSection(doFetch, token, now) {
+  const snake = renderSnake(await fetchCalendar(token, now, doFetch));
+  return {
+    body: [`<!-- v:${hashOf(snake.light, snake.dark)} -->`, `<p>${picture('snake', snake)}</p>`].join('\n'),
+    assets: { 'snake.light.svg': snake.light, 'snake.dark.svg': snake.dark },
+  };
+}
+
 async function quoteSection(indexPromise, now) {
   const quote = pickQuote((await indexPromise).quotes, now);
   if (!quote) throw new Error('no quote');
@@ -303,13 +312,14 @@ export async function build({ fetch: doFetch, now, readme, token, state }) {
     connect4: state === undefined ? null : await settle(Promise.resolve().then(() => connect4Section(state))),
     poke: state === undefined ? null : await settle(Promise.resolve().then(() => pokeSection(state))),
   };
-  const [tiles, writing, shipped, quote] = await Promise.all([
+  const [tiles, snake, writing, shipped, quote] = await Promise.all([
     settle(tilesSection(indexPromise, doFetch, token)),
+    settle(snakeSection(doFetch, token, now)),
     settle(writingSection(doFetch)),
     settle(shippedSection(doFetch)),
     settle(quoteSection(indexPromise, now)),
   ]);
-  Object.assign(sections, { tiles, writing, shipped, quote });
+  Object.assign(sections, { tiles, snake, writing, shipped, quote });
 
   let out = readme;
   const assets = {};
