@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { esc } from '../src/render/escape.js';
 import { textWidth } from '../src/render/text.js';
 import { renderBanner } from '../src/render/banner.js';
-import { renderAscii } from '../src/render/ascii.js';
-import { renderAperture } from '../src/render/aperture.js';
+import { renderMasthead } from '../src/render/masthead.js';
+import { renderListRow, renderShippedRow } from '../src/render/rows.js';
+import { renderAsk, renderPoke } from '../src/render/panels.js';
 import { renderTiles } from '../src/render/tiles.js';
 import { renderCard } from '../src/render/card.js';
 import { renderPill } from '../src/render/pill.js';
@@ -15,13 +16,25 @@ const article = {
   tags: ['alpha', 'beta'],
   date: '2026-12-10T00:00:00.000Z',
 };
+const pokeProps = { before: 'This README has been poked', count: 12, after: 'times.', button: { label: 'Poke it', color: '#3A3F47' } };
+const askProps = {
+  title: 'Ask me anything',
+  text: 'A short invented paragraph that exists only for this test file. '.repeat(3),
+  chips: ['One', 'Two words', 'Three words here'],
+  button: { label: 'Open my contact page', color: '#2F8F57' },
+};
 const counts = { essays: 40, books: 21, galleries: 10, contributions: 7209 };
 
 function allOutputs() {
   return {
     banner: renderBanner(),
-    ascii: renderAscii(),
-    aperture: renderAperture(),
+    masthead: renderMasthead(),
+    listRow: renderListRow({ title: 'A linked title', meta: 'note, 15 Nov' }),
+    longListRow: renderListRow({ title: 'x'.repeat(400), meta: 'article, 31 Oct' }),
+    shippedRow: renderShippedRow({ name: 'repo-name', description: 'A short description.', meta: 'pushed 18 Dec' }),
+    longShippedRow: renderShippedRow({ name: 'repo-name', description: 'word '.repeat(200), meta: 'pushed 18 Dec' }),
+    poke: renderPoke(pokeProps),
+    ask: renderAsk(askProps),
     tiles: renderTiles(counts),
     card: renderCard(article),
     longCard: renderCard({
@@ -167,10 +180,72 @@ test('banner contains a prefers-reduced-motion rule', () => {
   }
 });
 
-test('aperture spins with CSS and stops under reduced motion', () => {
-  const { dark } = renderAperture();
-  assert.match(dark, /@keyframes/);
-  assert.match(dark, /@media \(prefers-reduced-motion: reduce\)\{[^}]*animation:none/);
+test('masthead puts the ASCII name on the left and a spinning aperture on the right', () => {
+  const { dark, light } = renderMasthead();
+  for (const svg of [dark, light]) {
+    assert.match(svg, /^<svg [^>]*width="760" height="96"/);
+    assert.equal((svg.match(/<text /g) ?? []).length, 5, 'five lines of art');
+    assert.match(svg, /<svg x="672" y="4" width="88" height="88" viewBox="0 0 88 88">/);
+    assert.equal((svg.match(/<polygon /g) ?? []).length, 6, 'six blades');
+    assert.match(svg, /@keyframes spin/);
+    assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\.spin\{animation:none\}\}/);
+  }
+});
+
+test('list rows draw a hairline, the title on the left and the note on the right', () => {
+  const { dark } = renderListRow({ title: 'A <linked> title', meta: 'note, 15 Nov' });
+  assert.match(dark, /^<svg [^>]*width="760" height="38"/);
+  assert.match(dark, /<rect width="760" height="1" fill="#2B2F36"\/>/);
+  assert.ok(dark.includes('A &lt;linked&gt; title'));
+  assert.match(dark, /<text x="760" y="25" class="m r">note, 15 Nov<\/text>/);
+});
+
+test('a long list title is cut with an ellipsis before it reaches the note', () => {
+  for (const mode of ['light', 'dark']) {
+    const svg = renderListRow({ title: 'x'.repeat(400), meta: 'article, 31 Oct' })[mode];
+    const [, title] = /<text x="0" y="25">([^<]*)<\/text>/.exec(svg);
+    assert.ok(title.endsWith('…'));
+    assert.ok(textWidth(title, 15) <= 760 - textWidth('article, 31 Oct', 15) - 16);
+  }
+});
+
+test('shipped rows keep the name bold and the description muted, and leave a 6px gap below', () => {
+  const { dark } = renderShippedRow({ name: 'repo-name', description: 'A short description.', meta: 'pushed 18 Dec' });
+  assert.match(dark, /^<svg [^>]*width="760" height="44"/);
+  assert.match(dark, /<tspan class="b">repo-name<\/tspan><tspan class="m" xml:space="preserve"> A short description\.<\/tspan>/);
+  const bare = renderShippedRow({ name: 'repo-name', description: '', meta: 'pushed 18 Dec' }).dark;
+  assert.doesNotMatch(bare, /class="m" xml:space/);
+});
+
+test('a long shipped description is cut inside the row, a long name stays bold', () => {
+  const svg = renderShippedRow({ name: 'repo-name', description: 'word '.repeat(200), meta: 'pushed 18 Dec' }).dark;
+  assert.match(svg, /…<\/tspan>/);
+  const cut = renderShippedRow({ name: 'n'.repeat(300), description: 'd', meta: 'pushed 18 Dec' }).dark;
+  assert.match(cut, /<tspan class="b">n+…<\/tspan><\/text>/);
+});
+
+test('the poke card shows the count in green next to the button, as one image', () => {
+  const { dark, light } = renderPoke(pokeProps);
+  assert.match(dark, /^<svg [^>]*width="760" height="69"/);
+  assert.match(dark, /This README has been poked <tspan class="n">12<\/tspan> times\./);
+  assert.match(dark, /\.n\{font-size:22px;font-weight:700;fill:#4ADE80\}/);
+  assert.match(light, /\.n\{font-size:22px;font-weight:700;fill:#15803D\}/);
+  assert.match(dark, /fill="#3A3F47"/);
+  assert.match(dark, />Poke it<\/text>/);
+});
+
+test('the ask card wraps its text, lists the chips and ends with the button', () => {
+  const { dark } = renderAsk(askProps);
+  assert.match(dark, /^<svg [^>]*width="760" height="\d+"/);
+  assert.ok(dark.includes('>Ask me anything<'));
+  for (const chip of askProps.chips) assert.ok(dark.includes(`>${chip}<`), chip);
+  assert.match(dark, /fill="#2F8F57"/);
+  assert.match(dark, />Open my contact page<\/text>/);
+  const lines = dark.match(/class="p"/g) ?? [];
+  assert.ok(lines.length >= 2 && lines.length <= 4);
+  const hostile = renderAsk({ ...askProps, title: '<script>', chips: ['<b>&'] }).dark;
+  assert.ok(!hostile.includes('<script>'));
+  assert.ok(hostile.includes('&lt;script&gt;') && hostile.includes('&lt;b&gt;&amp;'));
 });
 
 test('every output parses as well-formed XML', () => {

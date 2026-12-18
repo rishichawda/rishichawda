@@ -14,8 +14,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const fixture = (name) => readFileSync(join(here, 'fixtures', name), 'utf8');
 const config = JSON.parse(readFileSync(join(root, 'data', 'config.json'), 'utf8'));
-const AUTO_BLOCKS = ['tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
-  'ask-chips', 'contact', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4', 'poke', 'snake'];
+const AUTO_BLOCKS = ['banner', 'masthead', 'tiles', 'language', 'writing', 'shipped', 'quote', 'refreshed', 'static', 'links',
+  'ask', 'heading-writing', 'heading-shipped', 'heading-snake', 'heading-quote', 'connect4', 'poke', 'snake'];
 const COPY = JSON.parse(readFileSync(join(root, 'data', 'readme.json'), 'utf8'));
 // The committed README with every block this build fills emptied, so the tests
 // do not depend on whatever data the README was last built from.
@@ -27,33 +27,26 @@ const template = AUTO_BLOCKS.reduce(
 const FEED = fixture('feed.xml');
 const INDEX = fixture('index.json');
 const REPOS = fixture('repos.json');
-const CONTRIB = JSON.parse(fixture('contrib.json'));
 const NOW = new Date('2026-12-18T06:00:00Z');
-// A synthetic contribution calendar: 41 weeks, level (week + day) % 4.
-const LEVEL_NAMES = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE'];
-const CALENDAR = {
-  data: {
-    user: {
-      contributionsCollection: {
-        contributionCalendar: {
-          weeks: Array.from({ length: 41 }, (_, w) => ({
-            contributionDays: Array.from({ length: 7 }, (_, d) => ({
-              weekday: d,
-              contributionLevel: LEVEL_NAMES[(w + d) % 4],
-            })),
-          })),
-        },
-      },
-    },
-  },
-};
+// Synthetic contribution pages in GitHub's markup. The calendar page has 53 weeks
+// of cells ending on the Saturday before NOW, level (index % 5); a year page has
+// only its heading. The account is "created" in 2025, so two year pages are read.
+const cell = (date, level) => `<td tabindex="0" data-ix="0" data-date="${date}" id="c-${date}" data-level="${level}" role="gridcell" class="ContributionCalendar-day"></td>`;
+const CALENDAR_PAGE = (() => {
+  const last = Date.parse('2026-12-12T00:00:00Z');
+  const days = Array.from({ length: 52 * 7 + 7 }, (_, i) => new Date(last - (52 * 7 + 6 - i) * 86_400_000).toISOString().slice(0, 10));
+  return `<h2 id="js-contribution-activity-description">1,992 contributions in the last year</h2>`
+    + `<table><tbody><tr>${days.map((d, i) => cell(d, i % 5)).join('')}</tr></tbody></table>`;
+})();
+const YEAR_TOTALS = { 2025: 531, 2026: 3000 };
+const yearPage = (year) => `<h2 id="js-contribution-activity-description">${YEAR_TOTALS[year].toLocaleString('en-US')} contributions in ${year}</h2>`;
 const STATE = JSON.parse(readFileSync(join(root, 'data', 'state.json'), 'utf8'));
 
 // A fake fetch that serves the synthetic fixtures. `overrides` maps a key
-// (feed, index, repos, graphql) to a body string or to a status number.
+// (feed, index, repos, contributions) to a body string or to a status number.
 function fakeFetch(overrides = {}) {
   const calls = [];
-  const fn = async (url, init = {}) => {
+  const fn = async (url) => {
     calls.push(url);
     const respond = (key, body, type) => {
       const value = key in overrides ? overrides[key] : body;
@@ -62,20 +55,13 @@ function fakeFetch(overrides = {}) {
     };
     if (url === config.feedUrl) return respond('feed', FEED, 'application/rss+xml');
     if (url === config.indexUrl) return respond('index', INDEX, 'application/json');
-    if (url.startsWith('https://api.github.com/users/')) return respond('repos', REPOS, 'application/json');
-    if (url === 'https://api.github.com/graphql') {
-      const { query, variables } = JSON.parse(init.body);
-      let body;
-      if (query.includes('contributionLevel')) body = CALENDAR;
-      else if (query.includes('createdAt')) body = CONTRIB.user;
-      else {
-        const year = new Date(variables.from).getUTCFullYear();
-        body = CONTRIB.years[year] ?? {
-          data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: 0 } } } },
-        };
-      }
-      return respond('graphql', JSON.stringify(body), 'application/json');
+    if (url === 'https://api.github.com/users/rishichawda') {
+      return respond('contributions', JSON.stringify({ created_at: '2025-06-01T00:00:00Z' }), 'application/json');
     }
+    if (url.startsWith('https://api.github.com/users/') && url.includes('/repos')) return respond('repos', REPOS, 'application/json');
+    if (url === 'https://github.com/users/rishichawda/contributions') return respond('contributions', CALENDAR_PAGE, 'text/html');
+    const year = /^https:\/\/github\.com\/users\/rishichawda\/contributions\?from=(\d{4})-01-01&to=\d{4}-12-31$/.exec(url)?.[1];
+    if (year) return respond('contributions', yearPage(year), 'text/html');
     throw new Error('unexpected url in test');
   };
   fn.calls = calls;
@@ -92,7 +78,7 @@ function block(text, name) {
 }
 
 const run = (overrides = {}, extra = {}) =>
-  build({ fetch: fakeFetch(overrides), now: NOW, readme: template, token: 'synthetic-token', state: STATE, ...extra });
+  build({ fetch: fakeFetch(overrides), now: NOW, readme: template, state: STATE, ...extra });
 
 test('fills every auto block', async () => {
   const out = await run();
@@ -101,19 +87,20 @@ test('fills every auto block', async () => {
     assert.notEqual(block(out.readme, name).trim(), '', `${name} filled`);
   }
   assert.match(block(out.readme, 'writing'), /Newest pattern &amp; its &quot;quoted&quot; name/);
-  assert.match(block(out.readme, 'writing'), /href="https:\/\/rishikc\.com\/patterns\/newest-pattern\/"/);
+  assert.match(block(out.readme, 'writing'), /href="https:\/\/rishikc\.com\/patterns\/newest-pattern\/#gh-dark-mode-only"/);
+  assert.match(block(out.readme, 'writing'), /href="https:\/\/rishikc\.com\/patterns\/newest-pattern\/#gh-light-mode-only"/);
   assert.match(block(out.readme, 'writing'), /Cdata title &amp; more/);
   assert.match(block(out.readme, 'writing'), /article, 1 Dec/);
   assert.match(block(out.readme, 'writing'), /note, 29 Nov/);
   assert.match(block(out.readme, 'writing'), /article, 2 Nov/);
-  assert.match(block(out.readme, 'shipped'), /href="https:\/\/github\.com\/rishichawda\/octo-user"/);
+  assert.match(block(out.readme, 'shipped'), /href="https:\/\/github\.com\/rishichawda\/octo-user#gh-dark-mode-only"/);
   assert.match(block(out.readme, 'shipped'), /pushed 17 Dec/);
   assert.match(block(out.readme, 'quote'), /Synthetic quote/);
   const language = pickLanguage(NOW);
   assert.match(block(out.readme, 'language'), new RegExp('```' + language.fence + '\\n'));
   assert.ok(block(out.readme, 'language').includes(loadSnippet(language.id).trimEnd()));
   assert.match(out.assets['tiles.dark.svg'], /3,531/);
-  for (const name of ['banner', 'ascii', 'aperture', 'tiles', 'card', 'language', 'link-website', 'chip-work', 'button-contact', 'label-auto', 'label-quote']) {
+  for (const name of ['banner', 'masthead', 'tiles', 'card', 'language', 'link-website', 'ask', 'label-auto', 'label-quote', 'writing-1', 'shipped-1', 'poke', 'snake', 'connect4-edge', 'connect4-col-1', 'connect4-col-7', 'connect4-text']) {
     for (const theme of ['light', 'dark']) {
       const key = `${name}.${theme}.svg`;
       assert.ok(out.assets[key]?.startsWith('<svg'), `${key} produced`);
@@ -131,7 +118,7 @@ test('every language entry has a fence', () => {
 test('keeps the previous output when the feed fetch fails', async () => {
   const first = await run();
   const fetchDown = fakeFetch({ feed: 503 });
-  const second = await build({ fetch: fetchDown, now: NOW, readme: first.readme, token: 't' });
+  const second = await build({ fetch: fetchDown, now: NOW, readme: first.readme });
   assert.equal(block(second.readme, 'writing'), block(first.readme, 'writing'));
   assert.equal(second.assets['card.light.svg'], undefined);
   assert.equal(second.assets['card.dark.svg'], undefined);
@@ -143,7 +130,7 @@ test('keeps the previous output when the feed fetch fails', async () => {
     if (url === config.feedUrl) throw new Error('network down');
     return fetchThrows(url, init);
   };
-  const third = await build({ fetch: throwing, now: NOW, readme: first.readme, token: 't' });
+  const third = await build({ fetch: throwing, now: NOW, readme: first.readme });
   assert.equal(third.readme, first.readme);
   assert.equal(third.changed, false);
 });
@@ -154,7 +141,6 @@ test('a garbage feed or index body changes nothing', async () => {
     fetch: fakeFetch({ feed: 'not xml at all', index: '{not json' }),
     now: NOW,
     readme: first.readme,
-    token: 't',
   });
   assert.equal(second.readme, first.readme);
   assert.equal(second.changed, false);
@@ -164,7 +150,7 @@ test('a garbage feed or index body changes nothing', async () => {
 test('changed is false when nothing differs', async () => {
   const first = await run();
   const later = new Date('2026-12-18T21:30:00Z');
-  const second = await build({ fetch: fakeFetch(), now: later, readme: first.readme, token: 't', state: STATE });
+  const second = await build({ fetch: fakeFetch(), now: later, readme: first.readme, state: STATE });
   assert.equal(second.changed, false);
   assert.equal(second.readme, first.readme);
   assert.deepEqual(second.assets, first.assets);
@@ -174,25 +160,20 @@ test('per-section atomicity: contributions failure leaves tiles unchanged while 
   const first = await run();
   const newerFeed = FEED.replace('Older essay about gardens', 'Renamed synthetic essay');
   const second = await build({
-    fetch: fakeFetch({ feed: newerFeed, graphql: 502 }),
+    fetch: fakeFetch({ feed: newerFeed, contributions: 502 }),
     now: NOW,
     readme: first.readme,
-    token: 't',
   });
   assert.equal(block(second.readme, 'tiles'), block(first.readme, 'tiles'));
   assert.equal(second.assets['tiles.dark.svg'], undefined);
   assert.match(block(second.readme, 'writing'), /Renamed synthetic essay/);
   assert.equal(second.changed, true);
-
-  const noToken = await build({ fetch: fakeFetch(), now: NOW, readme: template });
-  assert.equal(block(noToken.readme, 'tiles'), block(template, 'tiles'));
-  assert.equal(noToken.assets['tiles.light.svg'], undefined);
 });
 
 test('last refreshed uses UTC', async () => {
   // 23:30 UTC on 18 Dec is already 19 Dec in UTC+14 and 18 Dec in UTC-10.
   const now = new Date('2026-12-18T23:30:00Z');
-  const out = await build({ fetch: fakeFetch(), now, readme: template, token: 't' });
+  const out = await build({ fetch: fakeFetch(), now, readme: template });
   assert.match(block(out.readme, 'refreshed'), /Last refreshed: 18 Dec 2026, 23:30 UTC\./);
   assert.doesNotMatch(block(out.readme, 'refreshed'), /19 Dec/);
 
@@ -215,7 +196,7 @@ test('last refreshed uses UTC', async () => {
 test('output contains no text from outside the synthetic fixtures', async () => {
   const out = await run();
   const language = pickLanguage(NOW);
-  const allowed = [FEED, INDEX, REPOS, JSON.stringify(CONTRIB), readFileSync(join(root, 'data', 'readme.json'), 'utf8')]
+  const allowed = [FEED, INDEX, REPOS, readFileSync(join(root, 'data', 'readme.json'), 'utf8')]
     .join(' ')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
@@ -233,7 +214,7 @@ test('output contains no text from outside the synthetic fixtures', async () => 
       .replace(/&amp;/g, '&');
     for (const word of text.split(/[\s,:/()]+/).filter(Boolean)) {
       if (/^\d+$/.test(word) || own.has(word)) continue;
-      if (/^(light|dark)\.svg$|\.svg$/.test(word)) continue;
+      if (/\.svg(#gh-(?:light|dark)-mode-only)?$|^#gh-(?:light|dark)-mode-only$|#gh-(?:light|dark)-mode-only$/.test(word)) continue;
       assert.ok(allowed.includes(word), `block ${name} has "${word}" which is not in the fixtures`);
     }
   }
@@ -257,7 +238,7 @@ paragraphs</title><link>https://rishikc.com/bits/two/</link><pubDate>Wed, 09 Dec
   const repos = JSON.stringify([
     { name: 'we ird', description: 'Desc <b>bold</b>\n\n# heading & [x](y)', fork: false, archived: false, private: false, pushed_at: '2026-12-17T00:00:00Z' },
   ]);
-  const out = await build({ fetch: fakeFetch({ feed, repos }), now: NOW, readme: template, token: 't' });
+  const out = await build({ fetch: fakeFetch({ feed, repos }), now: NOW, readme: template });
   const writing = block(out.readme, 'writing');
   const shipped = block(out.readme, 'shipped');
   for (const text of [writing, shipped]) {
@@ -268,10 +249,10 @@ paragraphs</title><link>https://rishikc.com/bits/two/</link><pubDate>Wed, 09 Dec
     assert.doesNotMatch(text, /href="(?!https:)/, 'every link is https');
   }
   assert.match(writing, /&lt;img src=x onerror=1&gt; &amp; &quot;q&quot;/);
-  assert.match(writing, /href="https:\/\/rishikc\.com\/articles\/evil\/\?a=1&amp;b=%222%22"/);
+  assert.match(writing, /href="https:\/\/rishikc\.com\/articles\/evil\/\?a=1&amp;b=%222%22#gh-dark-mode-only"/);
   assert.match(writing, /Two paragraphs/);
   assert.doesNotMatch(writing, /Bad scheme|Plain http/);
-  assert.match(shipped, /href="https:\/\/github\.com\/rishichawda\/we%20ird"/);
+  assert.match(shipped, /href="https:\/\/github\.com\/rishichawda\/we%20ird#gh-dark-mode-only"/);
   assert.match(shipped, /Desc &lt;b&gt;bold&lt;\/b&gt; # heading &amp; &#91;x&#93;\(y\)/);
 });
 
@@ -281,8 +262,9 @@ test('README has no third-party image host', async () => {
   const out = await run();
   for (const text of [template, out.readme]) {
     assert.doesNotMatch(text, THIRD_PARTY);
-    for (const [, src] of text.matchAll(/(?:src|srcset)="([^"]*)"/g)) {
-      assert.match(src, /^assets\/[a-z0-9-]+\.(?:light|dark)\.svg$/, `image ${src} is self-hosted`);
+    assert.doesNotMatch(text, /<picture|<source|srcset=/, 'themes switch by fragment, not by <picture>');
+    for (const [, src] of text.matchAll(/\ssrc="([^"]*)"/g)) {
+      assert.match(src, /^assets\/[a-z0-9-]+\.(light|dark)\.svg#gh-\1-mode-only$/, `image ${src} is self-hosted and themed`);
     }
   }
 });
@@ -294,7 +276,7 @@ test('README markup stays within GitHub-allowed tags', async () => {
   for (const text of [template, withoutCode(out.readme)]) {
     assert.doesNotMatch(text, /<style|style=|<iframe|<svg|<script|<object|<embed|<form|<input|<button/i);
     const tags = new Set([...text.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)/g)].map((m) => m[1].toLowerCase()));
-    const allowed = new Set(['h3', 'picture', 'source', 'img', 'table', 'tr', 'td', 'p', 'sub', 'details', 'summary', 'a', 'b', 'em', 'br']);
+    const allowed = new Set(['h3', 'img', 'p', 'sub', 'a', 'em', 'br']);
     for (const tag of tags) assert.ok(allowed.has(tag), `tag <${tag}> is allowed`);
   }
 });
@@ -312,24 +294,41 @@ test('renderLinkPill draws an escaped label on the given color, self-contained',
 
 test('every img width in the README matches its asset', async () => {
   const out = await run();
-  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+\.light\.svg)" width="(\d+)"/g)];
-  assert.ok(imgs.length >= 5);
-  for (const [, name, width] of imgs) {
+  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+\.(?:light|dark)\.svg)#gh-(?:light|dark)-mode-only" width="(\d+)" height="(\d+)"/g)];
+  assert.ok(imgs.length >= 40);
+  for (const [, name, width, height] of imgs) {
     assert.equal(/<svg[^>]* width="(\d+)"/.exec(out.assets[name])?.[1], width, `${name} width`);
+    assert.equal(/<svg[^>]* height="(\d+)"/.exec(out.assets[name])?.[1], height, `${name} height`);
   }
+});
+
+test('every image comes as a dark and a light version, each shown by one theme only', async () => {
+  const out = await run();
+  const imgs = [...out.readme.matchAll(/<img src="assets\/([a-z0-9-]+)\.(light|dark)\.svg#gh-\2-mode-only"/g)];
+  const byName = new Map();
+  for (const [, name, theme] of imgs) byName.set(name, [...(byName.get(name) ?? []), theme]);
+  assert.ok(byName.size >= 20);
+  // A name may repeat (the "auto, daily" label sits on three headings), but always as dark, light pairs.
+  for (const [name, themes] of byName) {
+    assert.deepEqual(themes, themes.map((_, i) => (i % 2 === 0 ? 'dark' : 'light')), `${name}: dark then light`);
+  }
+  // A linked image carries the fragment on the link too, or GitHub shows both.
+  for (const [, href, theme, img] of out.readme.matchAll(/<a href="([^"]*)#gh-(light|dark)-mode-only"><img src="([^"]*)"/g)) {
+    assert.ok(img.endsWith(`#gh-${theme}-mode-only`), `${href}: link and image agree`);
+  }
+  assert.doesNotMatch(out.readme.replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$/gm, ''), /<a href="[^"#]*"><img/, 'no linked image without a theme');
 });
 
 test('headings carry their label chip inline, from data/readme.json', async () => {
   const out = await run();
   const inline = (name, alt) => new RegExp(
-    `<picture><source media="\\(prefers-color-scheme: dark\\)" srcset="assets/${name}\\.dark\\.svg">`
-    + `<source media="\\(prefers-color-scheme: light\\)" srcset="assets/${name}\\.light\\.svg">`
-    + `<img src="assets/${name}\\.light\\.svg" width="\\d+" height="\\d+" align="middle" alt="${alt}"></picture></h3>`,
+    `<img src="assets/${name}\\.dark\\.svg#gh-dark-mode-only" width="\\d+" height="\\d+" align="middle" alt="${alt}">`
+    + `<img src="assets/${name}\\.light\\.svg#gh-light-mode-only" width="\\d+" height="\\d+" align="middle" alt="${alt}"></h3>`,
   );
   for (const heading of COPY.headings.filter((h) => h.label)) {
     const label = COPY.labels.find((l) => l.id === heading.label);
     const body = block(out.readme, `heading-${heading.id}`).trim();
-    assert.ok(body.startsWith(`<h3>${heading.text} <picture>`), `${heading.id} heading text`);
+    assert.ok(body.startsWith(`<h3>${heading.text} <img`), `${heading.id} heading text`);
     assert.match(body, inline(`label-${label.id}`, label.label));
     assert.doesNotMatch(body, /\n/, 'one line');
   }
@@ -347,24 +346,39 @@ test('the language pill sits on the About me heading line', async () => {
   const out = await run();
   const language = pickLanguage(NOW);
   const heading = block(out.readme, 'language').split('\n').find((l) => l.startsWith('<h3>'));
-  assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <picture>`));
-  assert.match(heading, new RegExp(`srcset="assets/language\\.dark\\.svg".*height="\\d+" align="middle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></picture></h3>$`));
+  assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <img`));
+  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="middle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></h3>$`));
 });
 
-test('link pills, chips and the contact button come from data/readme.json', async () => {
+test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {
+  const out = await run();
+  assert.match(block(out.readme, 'banner'), /^\s*<p align="center"><img src="assets\/banner\.dark\.svg#gh-dark-mode-only" width="760" height="96"/);
+  assert.match(block(out.readme, 'masthead'), /<img src="assets\/masthead\.light\.svg#gh-light-mode-only" width="760" height="96"/);
+  const ask = block(out.readme, 'ask');
+  assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-dark-mode-only">`));
+  assert.ok(ask.includes(`<a href="${COPY.ask.button.href}#gh-light-mode-only">`));
+  for (const theme of ['light', 'dark']) {
+    const svg = out.assets[`ask.${theme}.svg`];
+    assert.ok(svg.includes(`>${COPY.ask.title}</text>`));
+    assert.ok(svg.includes(`>${COPY.ask.button.label}</text>`));
+    for (const chip of COPY.ask.chips) assert.ok(svg.includes(`>${chip}</text>`), chip);
+  }
+  assert.ok(!template.includes(COPY.ask.title) && !template.includes(COPY.ask.button.label));
+});
+
+test('link pills come from data/readme.json and keep their gap inside the image', async () => {
   const out = await run();
   const links = block(out.readme, 'links');
   for (const link of COPY.links) {
-    assert.ok(links.includes(`<a href="${new URL(link.href).href}"><picture>`), `${link.id} href`);
-    assert.ok(links.includes(`srcset="assets/link-${link.id}.dark.svg"`));
+    for (const theme of ['dark', 'light']) {
+      assert.ok(links.includes(`<a href="${new URL(link.href).href}#gh-${theme}-mode-only"><img src="assets/link-${link.id}.${theme}.svg#gh-${theme}-mode-only"`), `${link.id} ${theme}`);
+    }
     assert.ok(links.includes(`alt="${link.label}"`));
+    assert.match(out.assets[`link-${link.id}.dark.svg`], new RegExp(`width="${/>/.test('') ? 0 : ''}\\d+"`));
   }
-  for (const chip of COPY.chips) assert.ok(block(out.readme, 'ask-chips').includes(`alt="${chip.label}"`));
-  const contact = block(out.readme, 'contact');
-  assert.ok(contact.includes(`<a href="${COPY.buttons[0].href}">`));
-  assert.ok(contact.includes(`alt="${COPY.buttons[0].label}"`));
+  assert.doesNotMatch(links, /<\/a>\s+<a /, 'no whitespace between pills: the gap is in the image');
   // Static copy is not duplicated in the README template.
-  for (const item of [...COPY.links, ...COPY.chips, ...COPY.buttons, ...COPY.labels]) {
+  for (const item of [...COPY.links, ...COPY.labels]) {
     assert.ok(!template.includes(`alt="${item.label}"`), `${item.id} alt only from data`);
   }
   for (const heading of COPY.headings) assert.ok(!template.includes(heading.text), `${heading.id} heading only from data`);
@@ -380,47 +394,48 @@ test('renderLinkPill supports themed colors and round chips', () => {
   assert.throws(() => renderLinkPill('x', { light: '#fff', dark: '#000000' }), /#RRGGBB/);
 });
 
-test('the Connect Four block is filled from the state: board, counts and column links', async () => {
+const svgText = (svg) => [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(' ');
+
+test('the Connect Four block is one line of images: edge, seven column links, text', async () => {
   const state = { ...structuredClone(STATE), moves: 7, games: 3, turn: 'blue' };
   const out = await run({}, { state });
   const c4 = block(out.readme, 'connect4');
-  assert.match(c4, new RegExp(`${COPY.connect4.title}`));
-  assert.match(c4, /7 moves so far, 3 games finished\./);
-  assert.match(c4, /srcset="assets\/connect4\.dark\.svg"/);
-  const links = [...c4.matchAll(/<a href="([^"]*)"><picture>/g)].map((m) => m[1]);
+  const card = c4.split('\n').find((l) => l.startsWith('<p>'));
+  assert.doesNotMatch(card, />\s+</, 'no whitespace between the pieces: a space would split the card');
+  assert.match(card, /^<p><img src="assets\/connect4-edge\.dark\.svg#gh-dark-mode-only" width="20" height="244" align="top"/);
+  assert.match(card, /<img src="assets\/connect4-text\.light\.svg#gh-light-mode-only" width="530" height="244" align="top"[^>]*><\/p>$/);
+  const links = [...card.matchAll(/<a href="([^"]*)#gh-dark-mode-only">/g)].map((m) => m[1]);
   assert.equal(links.length, 7);
   links.forEach((href, i) => {
-    assert.equal(
-      href,
-      `https://github.com/${config.login}/${config.login}/issues/new?title=connect4%7Cdrop%7Cblue%7C${i + 1}`,
-    );
+    assert.equal(href, `https://github.com/${config.login}/${config.login}/issues/new?title=connect4%7Cdrop%7Cblue%7C${i + 1}`);
     assert.doesNotMatch(href, /body=/);
   });
-  // Chips sit side by side with no whitespace between them so they line up with the board.
-  assert.doesNotMatch(c4, /<\/a>\s+<a /);
-  assert.match(c4, /<td nowrap><a href=/);
+  assert.equal((card.match(/<a href=/g) ?? []).length, 14, 'seven links per theme');
+  const words = svgText(out.assets['connect4-text.dark.svg']);
+  assert.ok(words.includes(COPY.connect4.title));
+  assert.match(words, /7 moves so far, 3 games finished\./);
   for (let column = 1; column <= 7; column += 1) {
     assert.ok(out.assets[`connect4-col-${column}.light.svg`] && out.assets[`connect4-col-${column}.dark.svg`]);
   }
-  assert.ok(out.assets['connect4.light.svg'] && out.assets['connect4.dark.svg']);
+  assert.ok(!out.assets['connect4.light.svg'], 'no whole-board image any more');
 });
 
 test('the Connect Four links follow the turn', async () => {
   const red = await run({}, { state: STATE });
-  assert.match(block(red.readme, 'connect4'), /title=connect4%7Cdrop%7Cred%7C1"/);
+  assert.match(block(red.readme, 'connect4'), /title=connect4%7Cdrop%7Cred%7C1#gh-dark-mode-only"/);
   const moved = applyDrop(STATE, 'ada', 'red', 4);
   const blue = await run({}, { state: moved });
-  assert.match(block(blue.readme, 'connect4'), /title=connect4%7Cdrop%7Cblue%7C4"/);
-  assert.match(block(blue.readme, 'connect4'), /1 moves so far\./);
-  assert.notEqual(blue.assets['connect4.dark.svg'], red.assets['connect4.dark.svg']);
+  assert.match(block(blue.readme, 'connect4'), /title=connect4%7Cdrop%7Cblue%7C4#gh-dark-mode-only"/);
+  assert.match(svgText(blue.assets['connect4-text.dark.svg']), /1 moves so far\./);
+  assert.notEqual(blue.assets['connect4-col-4.dark.svg'], red.assets['connect4-col-4.dark.svg']);
 });
 
 test('an absent or invalid state leaves the Connect Four block unchanged', async () => {
   const first = await run({}, { state: { ...structuredClone(STATE), moves: 5 } });
   for (const state of [undefined, { nope: true }, { ...structuredClone(STATE), turn: 'green' }]) {
-    const second = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state });
+    const second = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state });
     assert.equal(block(second.readme, 'connect4'), block(first.readme, 'connect4'));
-    assert.equal(second.assets['connect4.light.svg'], undefined);
+    assert.equal(second.assets['connect4-col-1.light.svg'], undefined);
     assert.equal(second.readme, first.readme);
     assert.equal(second.changed, false);
   }
@@ -428,18 +443,17 @@ test('an absent or invalid state leaves the Connect Four block unchanged', async
 
 test('the Connect Four block changes only when the state does', async () => {
   const first = await run();
-  const same = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: STATE });
+  const same = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: STATE });
   assert.equal(same.changed, false);
   const moved = await build({
     fetch: fakeFetch(),
     now: NOW,
     readme: first.readme,
-    token: 't',
     state: applyDrop(STATE, 'ada', 'red', 1),
   });
   assert.equal(moved.changed, true);
   assert.notEqual(block(moved.readme, 'connect4'), block(first.readme, 'connect4'));
-  assert.notEqual(moved.assets['connect4.light.svg'], first.assets['connect4.light.svg']);
+  assert.notEqual(moved.assets['connect4-col-1.light.svg'], first.assets['connect4-col-1.light.svg']);
 });
 
 test('the Connect Four copy comes from data/readme.json, not the README template', () => {
@@ -447,28 +461,26 @@ test('the Connect Four copy comes from data/readme.json, not the README template
   assert.ok(!template.includes(COPY.connect4.intro));
 });
 
-test('the poke block shows the count and a button to a prefilled poke issue', async () => {
+test('the poke block is one card image, linked to a prefilled poke issue, with the count in it', async () => {
   const state = { ...structuredClone(STATE), pokes: 12 };
   const out = await run({}, { state });
   const poke = block(out.readme, 'poke');
-  assert.match(poke, /This README has been poked <b>12<\/b> times\./);
-  assert.match(
-    poke,
-    new RegExp(`<a href="https://github\\.com/${config.login}/${config.login}/issues/new\\?title=poke"><picture>`),
-  );
+  for (const theme of ['dark', 'light']) {
+    assert.ok(poke.includes(`<a href="https://github.com/${config.login}/${config.login}/issues/new?title=poke#gh-${theme}-mode-only"><img src="assets/poke.${theme}.svg#gh-${theme}-mode-only" width="760" height="69"`));
+  }
   assert.doesNotMatch(poke, /body=/);
-  assert.ok(out.assets['poke.light.svg'] && out.assets['poke.dark.svg']);
-  assert.match(out.assets['poke.light.svg'], new RegExp(`<title>${COPY.poke.button.label}</title>`));
+  assert.match(out.assets['poke.dark.svg'], /poked <tspan class="n">12<\/tspan> times\./);
+  assert.ok(out.assets['poke.light.svg'].includes(`>${COPY.poke.button.label}</text>`));
 });
 
 test('the poke block follows the state and stays put without one', async () => {
   const first = await run({}, { state: { ...structuredClone(STATE), pokes: 3 } });
-  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: { ...structuredClone(STATE), pokes: 3 } });
+  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: { ...structuredClone(STATE), pokes: 3 } });
   assert.equal(again.changed, false);
-  const more = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: { ...structuredClone(STATE), pokes: 4 } });
+  const more = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: { ...structuredClone(STATE), pokes: 4 } });
   assert.equal(more.changed, true);
-  assert.match(block(more.readme, 'poke'), /<b>4<\/b>/);
-  const none = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't' });
+  assert.match(more.assets['poke.dark.svg'], /<tspan class="n">4<\/tspan>/);
+  const none = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme });
   assert.equal(block(none.readme, 'poke'), block(first.readme, 'poke'));
 });
 
@@ -477,16 +489,29 @@ test('the poke copy comes from data/readme.json, not the README template', () =>
   assert.ok(!template.includes(COPY.poke.button.label));
 });
 
-test('the snake block shows the calendar squares and stays put when the calendar fails or there is no token', async () => {
+test('the snake block shows the public calendar squares and stays put when the page fails', async () => {
   const first = await run();
-  assert.match(block(first.readme, 'snake'), /srcset="assets\/snake\.dark\.svg"/);
+  assert.match(block(first.readme, 'snake'), /src="assets\/snake\.dark\.svg#gh-dark-mode-only"/);
   assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l\d"/g) ?? []).length, 280);
-  const failed = await build({ fetch: fakeFetch({ graphql: 502 }), now: NOW, readme: first.readme, token: 't', state: STATE });
+  const failed = await build({ fetch: fakeFetch({ contributions: 502 }), now: NOW, readme: first.readme, state: STATE });
   assert.equal(block(failed.readme, 'snake'), block(first.readme, 'snake'));
   assert.equal(failed.assets['snake.dark.svg'], undefined);
-  const noToken = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: STATE });
-  assert.equal(block(noToken.readme, 'snake'), block(first.readme, 'snake'));
-  assert.equal(noToken.assets['snake.light.svg'], undefined);
-  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, token: 't', state: STATE });
+  const again = await build({ fetch: fakeFetch(), now: NOW, readme: first.readme, state: STATE });
   assert.equal(again.changed, false);
+});
+
+test('the build reads only public pages: no request carries credentials', async () => {
+  const seen = [];
+  const spy = async (url, init = {}) => {
+    seen.push({ url, headers: init.headers ?? {} });
+    return fakeFetch()(url, init);
+  };
+  await build({ fetch: spy, now: NOW, readme: template, state: STATE });
+  assert.ok(seen.some((c) => c.url === 'https://github.com/users/rishichawda/contributions'));
+  assert.ok(seen.every((c) => !('authorization' in c.headers) && !('Authorization' in c.headers)));
+});
+
+test('the contribution tile counts every year the public pages show', async () => {
+  const out = await run();
+  assert.match(out.assets['tiles.dark.svg'], /3,531/);
 });

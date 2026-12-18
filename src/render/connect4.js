@@ -1,16 +1,27 @@
-// Connect Four board and column chips, as in the design mock-up's compact row.
-// Board and chips share one column pitch, so a row of chip images placed above
-// the board lines up with its columns without any CSS.
-import { svgDoc } from './text.js';
+// The Connect Four card from the design mock-up, cut into images so every column
+// can be its own link: a left edge, seven column slices (the column's chip on
+// top, its part of the board below) and the text on the right. Put side by side
+// with no space between them they read as one card.
+import { esc } from './escape.js';
+import { svgDoc, wrapLines } from './text.js';
 import { FONT_SANS, THEMES } from './theme.js';
 
-const ROWS = 6;
-const COLUMNS = 7;
-const PITCH = 34;
-const RADIUS = 14;
-const WIDTH = COLUMNS * PITCH;
-const HEIGHT = ROWS * PITCH;
-const CHIP_HEIGHT = 20;
+export const ROWS = 6;
+export const COLUMNS = 7;
+
+const CARD_HEIGHT = 244;
+const RADIUS = 10;
+const EDGE = 20;
+const SLICE = 30;
+const BOARD_WIDTH = COLUMNS * SLICE;
+const TEXT_WIDTH = 760 - EDGE - BOARD_WIDTH;
+const CHIP = { width: 27, height: 18, radius: 3 };
+const BOARD_TOP = EDGE + CHIP.height + 5;
+const FRAME = { padding: 6, gap: 3, radius: 6, height: 181.3 };
+// Seven discs and six gaps fill the frame's inner width.
+const DISC = +((BOARD_WIDTH - FRAME.padding * 2 - FRAME.gap * (COLUMNS - 1)) / COLUMNS).toFixed(3);
+const PITCH = DISC + FRAME.gap;
+const TEXT_GAP = 24;
 
 // Disc colors come from the mock-up. The state's second side is called `blue`
 // (the issue title token) but is drawn yellow, as in the mock-up, where the
@@ -21,41 +32,77 @@ const BOARD = {
 };
 const SIDE_WORD = { red: 'red', blue: 'yellow' };
 
-function countDiscs(board, side) {
-  return board.flat().filter((cell) => cell === side).length;
+const countDiscs = (board, side) => board.flat().filter((cell) => cell === side).length;
+
+function summary(s) {
+  return `${countDiscs(s.board, 'red')} red discs, ${countDiscs(s.board, 'blue')} yellow discs, `
+    + `${SIDE_WORD[s.turn]} to drop next`;
 }
 
-function renderBoardTheme(s, theme) {
-  const c = BOARD[theme];
-  const style = `.f{fill:${c.frame}}.empty{fill:${c.empty}}.red{fill:${c.red}}.blue{fill:${c.blue}}`;
-  const circles = [];
-  for (let row = ROWS - 1; row >= 0; row -= 1) {
-    for (let col = 0; col < COLUMNS; col += 1) {
-      const cls = s.board[row][col] ?? 'empty';
-      const cx = PITCH / 2 + col * PITCH;
-      const cy = PITCH / 2 + (ROWS - 1 - row) * PITCH;
-      circles.push(`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${RADIUS}"/>`);
-    }
-  }
-  const title = `Connect Four board: ${countDiscs(s.board, 'red')} red discs, `
-    + `${countDiscs(s.board, 'blue')} yellow discs, ${SIDE_WORD[s.turn]} to drop next`;
-  const body = `<rect class="f" width="${WIDTH}" height="${HEIGHT}" rx="6"/>${circles.join('')}`;
-  return svgDoc({ width: WIDTH, height: HEIGHT, title, style, body });
+// The card's left edge, with its two left corners rounded.
+function renderEdge(theme) {
+  const body = `<path d="M${EDGE} 0H${RADIUS}A${RADIUS} ${RADIUS} 0 0 0 0 ${RADIUS}V${CARD_HEIGHT - RADIUS}`
+    + `A${RADIUS} ${RADIUS} 0 0 0 ${RADIUS} ${CARD_HEIGHT}H${EDGE}Z" fill="${THEMES[theme].surface}"/>`;
+  return svgDoc({ width: EDGE, height: CARD_HEIGHT, title: 'Connect Four card', style: '', body });
 }
 
-export function renderBoard(s) {
-  return { light: renderBoardTheme(s, 'light'), dark: renderBoardTheme(s, 'dark') };
-}
-
-function renderChipTheme(column, theme) {
+// One column: the card background, the chip with the column number and this
+// column's part of the frame and discs. The frame is drawn at full width and the
+// image's own edge cuts it, so only the two end columns show a rounded corner.
+function renderSlice(s, index, theme) {
   const t = THEMES[theme];
-  const style = `text{font-family:${FONT_SANS};font-size:11px;font-weight:600;fill:${t.heading};text-anchor:middle}`;
-  const body = `<rect x="3" width="${PITCH - 6}" height="${CHIP_HEIGHT - 2}" rx="3" fill="${t.chip}"/>`
-    + `<text x="${PITCH / 2}" y="13">${column}</text>`;
-  return svgDoc({ width: PITCH, height: CHIP_HEIGHT, title: `Column ${column}`, style, body });
+  const c = BOARD[theme];
+  const style = [
+    `text{font-family:${FONT_SANS};font-size:11px;font-weight:600;fill:${t.heading};text-anchor:middle}`,
+    `.e{fill:${c.empty}}.red{fill:${c.red}}.blue{fill:${c.blue}}`,
+  ].join('');
+  const left = index * SLICE;
+  const discs = [];
+  for (let row = ROWS - 1; row >= 0; row -= 1) {
+    const cls = s.board[row][index] ?? 'e';
+    const cx = +(FRAME.padding + DISC / 2 + index * PITCH - left).toFixed(2);
+    const cy = +(BOARD_TOP + FRAME.padding + DISC / 2 + (ROWS - 1 - row) * PITCH).toFixed(2);
+    discs.push(`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${+(DISC / 2).toFixed(2)}"/>`);
+  }
+  const body = `<rect width="${SLICE}" height="${CARD_HEIGHT}" fill="${t.surface}"/>`
+    + `<rect x="0" y="${EDGE}" width="${CHIP.width}" height="${CHIP.height}" rx="${CHIP.radius}" fill="${t.chip}"/>`
+    + `<text x="${CHIP.width / 2}" y="${EDGE + 13}">${index + 1}</text>`
+    + `<rect x="${-left}" y="${BOARD_TOP}" width="${BOARD_WIDTH}" height="${FRAME.height}" rx="${FRAME.radius}" fill="${c.frame}"/>`
+    + discs.join('');
+  return svgDoc({
+    width: SLICE,
+    height: CARD_HEIGHT,
+    title: `Drop a disc in column ${index + 1}`,
+    desc: summary(s),
+    style,
+    body,
+  });
 }
 
-export function renderColumnChip(column) {
-  if (!Number.isInteger(column) || column < 1 || column > COLUMNS) throw new RangeError('column out of range');
-  return { light: renderChipTheme(column, 'light'), dark: renderChipTheme(column, 'dark') };
+// The text on the right: title, intro with the counts, and the card's right edge.
+function renderText({ title, intro }, theme) {
+  const t = THEMES[theme];
+  const style = [
+    `text{font-family:${FONT_SANS}}`,
+    `.h{font-size:17px;font-weight:700;fill:${t.heading}}`,
+    `.p{font-size:14px;fill:${t.body}}`,
+  ].join('');
+  const lines = wrapLines(intro, { width: TEXT_WIDTH - TEXT_GAP - EDGE, size: 14 }, 3);
+  const block = 20 + 8 + lines.length * 21;
+  const top = (CARD_HEIGHT - block) / 2;
+  const body = `<path d="M0 0H${TEXT_WIDTH - RADIUS}A${RADIUS} ${RADIUS} 0 0 1 ${TEXT_WIDTH} ${RADIUS}V${CARD_HEIGHT - RADIUS}`
+    + `A${RADIUS} ${RADIUS} 0 0 1 ${TEXT_WIDTH - RADIUS} ${CARD_HEIGHT}H0Z" fill="${t.surface}"/>`
+    + `<text x="${TEXT_GAP}" y="${(top + 15).toFixed(1)}" class="h">${esc(title)}</text>`
+    + lines.map((line, i) => `<text x="${TEXT_GAP}" y="${(top + 28 + 15 + i * 21).toFixed(1)}" class="p">${esc(line)}</text>`).join('');
+  return svgDoc({ width: TEXT_WIDTH, height: CARD_HEIGHT, title, desc: intro, style, body });
+}
+
+// `copy`: { title, intro } with the counts already in `intro`.
+export function renderConnect4(s, copy) {
+  const both = (make) => ({ light: make('light'), dark: make('dark') });
+  return {
+    edge: both(renderEdge),
+    columns: Array.from({ length: COLUMNS }, (_, index) => both((theme) => renderSlice(s, index, theme))),
+    text: both((theme) => renderText(copy, theme)),
+  };
 }

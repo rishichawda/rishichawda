@@ -127,14 +127,10 @@ test('no debug output, dumps or artifact upload', () => {
   }
 });
 
-test('GITHUB_TOKEN appears only in the build step env', () => {
-  const hits = lines.filter((l) => l.includes('GITHUB_TOKEN'));
-  assert.equal(hits.length, 1, 'exactly one line mentions the token');
-  const build = steps().find((s) => /run:\s*npm run build\s*$/m.test(s));
-  assert.ok(build, 'build step missing');
-  assert.match(build, /^\s+env:\s*\n\s+GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}\s*$/m);
-  assert.equal(build.split('\n').filter((l) => l.includes('GITHUB_TOKEN')).length, 1);
-  assert.equal(text.match(/secrets\./g).length, 1, 'only one secrets reference allowed');
+test('the daily workflow reads no secret: the build uses only public pages', () => {
+  assert.ok(!text.includes('GITHUB_TOKEN'));
+  assert.ok(!text.includes('secrets.'));
+  assert.ok(!lines.some((l) => /^\s+env:/.test(l)), 'no env block anywhere');
 });
 
 test('step order: checkout, setup-node, test, build, commit', () => {

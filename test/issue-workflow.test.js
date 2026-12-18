@@ -94,7 +94,6 @@ test('every ${{ expression sits in an env or with line, never in a run block', (
     'ISSUE_NUMBER: ${{ github.event.issue.number }}',
     'ISSUE_TITLE: ${{ github.event.issue.title }}',
     'ISSUE_LOGIN: ${{ github.event.issue.user.login }}',
-    'GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     'ISSUE_NUMBER: ${{ github.event.issue.number }}',
     'ISSUE_TITLE: ${{ github.event.issue.title }}',
     'GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
@@ -111,14 +110,12 @@ test('the title and login reach the script only as environment variables of the 
   assert.equal(lines.filter((l) => l.includes('ISSUE_TITLE')).length, 2);
 });
 
-test('GITHUB_TOKEN is set only on the apply and finish steps', () => {
+test('GITHUB_TOKEN is set only on the finish step, which closes and locks the issue', () => {
   const [, , test_, apply, commit, finish] = steps();
-  assert.ok(!test_.includes('GITHUB_TOKEN'));
-  assert.ok(!commit.includes('GITHUB_TOKEN'));
-  assert.match(apply, /^\s+GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}\s*$/m);
+  for (const step of [test_, apply, commit]) assert.ok(!step.includes('GITHUB_TOKEN'));
   assert.match(finish, /^\s+GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}\s*$/m);
-  assert.equal(text.match(/secrets\./g).length, 2);
-  assert.equal(lines.filter((l) => l.includes('GITHUB_TOKEN')).length, 2);
+  assert.equal(text.match(/secrets\./g).length, 1);
+  assert.equal(lines.filter((l) => l.includes('GITHUB_TOKEN')).length, 1);
 });
 
 test('step order: checkout, setup-node, test, apply, commit, finish', () => {

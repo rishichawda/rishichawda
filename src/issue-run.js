@@ -87,7 +87,7 @@ async function main(mode) {
   if (mode === 'apply') {
     const { changed } = handleIssue(e);
     // The README is rebuilt on every opened issue, so a change shows up at once.
-    if (changed) await runBuild({ now: e.now, token: process.env.GITHUB_TOKEN });
+    if (changed) await runBuild({ now: e.now });
   } else if (mode === 'finish') {
     await finishIssue(e, { token: process.env.GITHUB_TOKEN });
   } else {

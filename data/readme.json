@@ -25,51 +25,9 @@
       "href": "https://rishikc.com/gallery/"
     }
   ],
-  "chips": [
-    {
-      "id": "work",
-      "label": "Work with me",
-      "color": {
-        "light": "#E6E8EC",
-        "dark": "#2B2F36"
-      }
-    },
-    {
-      "id": "wrote",
-      "label": "About something I wrote",
-      "color": {
-        "light": "#E6E8EC",
-        "dark": "#2B2F36"
-      }
-    },
-    {
-      "id": "hello",
-      "label": "Just saying hello",
-      "color": {
-        "light": "#E6E8EC",
-        "dark": "#2B2F36"
-      }
-    }
-  ],
-  "chipStyle": {
-    "textColor": {
-      "light": "#1B1B18",
-      "dark": "#E6E6E1"
-    },
-    "size": 12,
-    "height": 22,
-    "padX": 9,
-    "bold": false,
-    "round": true
+  "linkStyle": {
+    "margin": 8
   },
-  "buttons": [
-    {
-      "id": "contact",
-      "label": "Open my contact page",
-      "color": "#2F8F57",
-      "href": "https://rishikc.com/contact/"
-    }
-  ],
   "labels": [
     {
       "id": "auto",
@@ -131,6 +89,20 @@
     "button": {
       "label": "Poke it",
       "color": "#3A3F47"
+    }
+  },
+  "ask": {
+    "title": "Ask me anything",
+    "text": "Ask me about photography, web performance and frontend, accessibility and testing, cooking and books, or something I wrote. I read everything and reply when I can.",
+    "chips": [
+      "Work with me",
+      "About something I wrote",
+      "Just saying hello"
+    ],
+    "button": {
+      "label": "Open my contact page",
+      "color": "#2F8F57",
+      "href": "https://rishikc.com/contact/"
     }
   }
 }

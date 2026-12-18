@@ -10,18 +10,20 @@ import { fetchPublic, log } from './net.js';
 import { replaceBlock } from './markers.js';
 import { parseFeed } from './sources/feed.js';
 import { parseIndex, pickQuote } from './sources/index.js';
-import { fetchCalendar, fetchContributions, fetchRepos, pickShipped } from './sources/github.js';
+import { fetchRepos, pickShipped } from './sources/github.js';
+import { fetchCalendar, fetchTotal } from './sources/contributions.js';
 import { loadSnippet, pickLanguage } from './language.js';
 import { loadState, validateState } from './state.js';
 import { esc } from './render/escape.js';
 import { renderBanner } from './render/banner.js';
-import { renderAscii } from './render/ascii.js';
-import { renderAperture } from './render/aperture.js';
+import { renderMasthead } from './render/masthead.js';
 import { renderTiles } from './render/tiles.js';
 import { renderCard } from './render/card.js';
 import { renderPill } from './render/pill.js';
 import { renderLinkPill } from './render/linkpill.js';
-import { renderBoard, renderColumnChip } from './render/connect4.js';
+import { renderConnect4 } from './render/connect4.js';
+import { renderListRow, renderShippedRow } from './render/rows.js';
+import { renderAsk, renderPoke } from './render/panels.js';
 import { renderSnake } from './render/snake.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
@@ -30,7 +32,6 @@ const copy = JSON.parse(readRepoText('data', 'readme.json'));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LIST_LENGTH = 3;
 const SHIPPED = 3;
-const COLUMNS = 7;
 
 // Markdown punctuation as numeric entities, on top of the HTML escapes, so a
 // string stays literal even if it ever lands outside an HTML block.
@@ -77,7 +78,8 @@ function hashOf(...parts) {
 function altOf(svg) {
   const title = /<title>([^<]*)<\/title>/.exec(svg)?.[1] ?? '';
   const desc = /<desc>([^<]*)<\/desc>/.exec(svg)?.[1];
-  const alt = desc ? `${title}: ${desc}` : title;
+  // One line: a blank line inside an HTML block would end the block on GitHub.
+  const alt = (desc ? `${title}: ${desc}` : title).replace(/\s+/g, ' ').trim();
   return alt.replace(/[[\]`*_\\]/g, (ch) => MD_ENTITIES[ch]);
 }
 
@@ -89,17 +91,22 @@ function heightOf(svg) {
   return /<svg[^>]* height="(\d+)"/.exec(svg)[1];
 }
 
-// `inline` pictures sit in a line of text (a heading): they carry their height
-// and are aligned to the middle of the line.
-function picture(name, svgs, { inline = false } = {}) {
-  const size = inline
-    ? `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}" align="middle"`
-    : `width="${widthOf(svgs.light)}"`;
-  return '<picture>'
-    + `<source media="(prefers-color-scheme: dark)" srcset="assets/${name}.dark.svg">`
-    + `<source media="(prefers-color-scheme: light)" srcset="assets/${name}.light.svg">`
-    + `<img src="assets/${name}.light.svg" ${size} alt="${altOf(svgs.light)}">`
-    + '</picture>';
+// Light and dark images side by side, each marked with the fragment GitHub's own
+// stylesheet looks for: it hides a link whose address ends in `#gh-dark-mode-only`
+// on the light theme and `#gh-light-mode-only` on the dark one, following the
+// theme chosen on GitHub, with no script. (A <picture> with prefers-color-scheme
+// depends on a GitHub script and on the system setting instead.) An image
+// that is not a link is wrapped in one by GitHub, so the fragment goes on both.
+// `inline` images sit in a line of text (a heading): they carry their height
+// and are aligned to the middle of the line; `top` images are stacked in rows.
+function themed(name, svgs, { inline = false, top = false, href = null } = {}) {
+  const align = inline ? ' align="middle"' : top ? ' align="top"' : '';
+  const size = `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}"${align}`;
+  return ['dark', 'light'].map((theme) => {
+    const fragment = `#gh-${theme}-mode-only`;
+    const img = `<img src="assets/${name}.${theme}.svg${fragment}" ${size} alt="${altOf(svgs[theme])}">`;
+    return href ? `<a href="${esc(href)}${fragment}">${img}</a>` : img;
+  }).join('');
 }
 
 const headingText = (id) => text(copy.headings.find((h) => h.id === id).text);
@@ -116,28 +123,40 @@ async function fetchText(doFetch, url) {
 }
 
 // Assets that do not depend on any source, and the README blocks built only
-// from data/readme.json (link pills, headings with their labels, Ask-me chips,
-// contact button). The hash of every static asset goes into the `static` block
-// so a renderer change still shows up as a README change.
+// from data/readme.json (banner, masthead, link pills, headings with their
+// labels, the Ask me anything card). The hash of every static asset goes into
+// the `static` block so a renderer change still shows up as a README change.
 function staticSection() {
   const assets = {};
-  addAssets(assets, 'banner', renderBanner());
-  addAssets(assets, 'ascii', renderAscii());
-  addAssets(assets, 'aperture', renderAperture());
-  const pill = (name, item, style) => {
-    const svgs = renderLinkPill(item.label, item.color, style);
-    addAssets(assets, name, svgs);
-    return picture(name, svgs);
-  };
-  const linked = (item, pic) => {
+  const banner = renderBanner();
+  const masthead = renderMasthead();
+  addAssets(assets, 'banner', banner);
+  addAssets(assets, 'masthead', masthead);
+  const linked = (item, name, svgs) => {
     const href = httpsUrl(item.href);
     if (!href) throw new Error('data link must be https');
-    return `<a href="${esc(href)}">${pic}</a>`;
+    return themed(name, svgs, { href });
   };
+  const links = copy.links.map((l) => {
+    const name = `link-${l.id}`;
+    const svgs = renderLinkPill(l.label, l.color, copy.linkStyle);
+    addAssets(assets, name, svgs);
+    return linked(l, name, svgs);
+  });
+  const ask = renderAsk({
+    title: copy.ask.title,
+    text: copy.ask.text,
+    chips: copy.ask.chips,
+    button: copy.ask.button,
+  });
+  addAssets(assets, 'ask', ask);
+  const contact = httpsUrl(copy.ask.button.href);
+  if (!contact) throw new Error('data link must be https');
   const blocks = {
-    links: ['<p>', ...copy.links.map((l) => linked(l, pill(`link-${l.id}`, l))), '</p>'].join('\n'),
-    'ask-chips': copy.chips.map((c) => pill(`chip-${c.id}`, c, copy.chipStyle)).join('\n'),
-    contact: copy.buttons.map((b) => linked(b, pill(`button-${b.id}`, b))).join('\n'),
+    banner: `<p align="center">${themed('banner', banner)}</p>`,
+    masthead: `<p>${themed('masthead', masthead)}</p>`,
+    links: `<p>${links.join('')}</p>`,
+    ask: `<p>${themed('ask', ask, { href: contact })}</p>`,
   };
   for (const label of copy.labels) {
     addAssets(assets, `label-${label.id}`, renderLinkPill(label.label, label.color, copy.labelStyle));
@@ -145,7 +164,7 @@ function staticSection() {
   for (const heading of copy.headings.filter((h) => h.label)) {
     const name = `label-${heading.label}`;
     const svgs = { light: assets[`${name}.light.svg`], dark: assets[`${name}.dark.svg`] };
-    blocks[`heading-${heading.id}`] = `<h3>${text(heading.text)} ${picture(name, svgs, { inline: true })}</h3>`;
+    blocks[`heading-${heading.id}`] = `<h3>${text(heading.text)} ${themed(name, svgs, { inline: true })}</h3>`;
   }
   const names = Object.keys(assets).sort();
   blocks.static = `<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`;
@@ -161,7 +180,7 @@ function languageSection(now) {
   return {
     body: [
       `<!-- v:${hashOf(pill.light, pill.dark)} -->`,
-      `<h3>${headingText('language')} ${picture('language', pill, { inline: true })}</h3>`,
+      `<h3>${headingText('language')} ${themed('language', pill, { inline: true })}</h3>`,
       '',
       `${fence}${language.fence}`,
       snippet,
@@ -171,6 +190,17 @@ function languageSection(now) {
   };
 }
 
+// Rows are stacked images: one line each, aligned to the top so the lines touch.
+// Row images are named by position, so a list of fewer rows leaves old files
+// behind that nothing links to.
+function rowsBlock(prefix, rows, assets) {
+  return rows.map(({ svgs, href }, i) => {
+    const name = `${prefix}-${i + 1}`;
+    addAssets(assets, name, svgs);
+    return themed(name, svgs, { top: true, href });
+  }).join('<br>\n');
+}
+
 async function writingSection(doFetch) {
   const items = parseFeed(await fetchText(doFetch, config.feedUrl))
     .map((item) => ({ ...item, link: httpsUrl(item.link) }))
@@ -178,29 +208,40 @@ async function writingSection(doFetch) {
   const newest = items.find((item) => item.kind === 'article');
   if (!newest) throw new Error('no article');
   const card = renderCard(newest);
-  const rows = items
+  const assets = { 'card.light.svg': card.light, 'card.dark.svg': card.dark };
+  const list = rowsBlock('writing', items
     .filter((item) => item !== newest)
     .slice(0, LIST_LENGTH)
-    .map((item) => `<tr><td><a href="${esc(item.link)}">${text(item.title)}</a></td>`
-      + `<td align="right" nowrap><sub>${text(item.kind)}, ${shortDate(item.date)}</sub></td></tr>`);
+    .map((item) => ({
+      href: item.link,
+      svgs: renderListRow({ title: item.title, meta: `${item.kind}, ${shortDate(item.date)}` }),
+    })), assets);
+  const names = Object.keys(assets).sort();
   const lines = [
-    `<!-- v:${hashOf(card.light, card.dark)} -->`,
-    `<p><a href="${esc(newest.link)}">${picture('card', card)}</a></p>`,
+    `<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`,
+    `<p>${themed('card', card, { href: newest.link })}</p>`,
   ];
-  if (rows.length) lines.push('<table>', ...rows, '</table>');
-  return { body: lines.join('\n'), assets: { 'card.light.svg': card.light, 'card.dark.svg': card.dark } };
+  if (list) lines.push(`<p>${list}</p>`);
+  return { body: lines.join('\n'), assets };
 }
 
 async function shippedSection(doFetch) {
   const repos = pickShipped(await fetchRepos(config.login, doFetch), SHIPPED, config.login);
   if (repos.length === 0) throw new Error('no repos');
-  const rows = repos.map((repo) => {
-    const href = `https://github.com/${encodeURIComponent(config.login)}/${encodeURIComponent(repo.name)}`;
-    const description = repo.description ? ` ${text(repo.description)}` : '';
-    return `<tr><td><b><a href="${esc(href)}">${text(repo.name)}</a></b>${description}</td>`
-      + `<td align="right" nowrap><sub>${text(copy.pushed.replace('{date}', shortDate(repo.pushed)))}</sub></td></tr>`;
-  });
-  return { body: ['<table>', ...rows, '</table>'].join('\n'), assets: {} };
+  const assets = {};
+  const list = rowsBlock('shipped', repos.map((repo) => ({
+    href: `https://github.com/${encodeURIComponent(config.login)}/${encodeURIComponent(repo.name)}`,
+    svgs: renderShippedRow({
+      name: repo.name,
+      description: repo.description,
+      meta: copy.pushed.replace('{date}', shortDate(repo.pushed)),
+    }),
+  })), assets);
+  const names = Object.keys(assets).sort();
+  return {
+    body: [`<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`, `<p>${list}</p>`].join('\n'),
+    assets,
+  };
 }
 
 async function loadIndex(doFetch) {
@@ -209,19 +250,19 @@ async function loadIndex(doFetch) {
   return parseIndex(json);
 }
 
-async function tilesSection(indexPromise, doFetch, token) {
-  const [index, contributions] = await Promise.all([indexPromise, fetchContributions(token, doFetch)]);
+async function tilesSection(indexPromise, doFetch, now) {
+  const [index, contributions] = await Promise.all([indexPromise, fetchTotal(now, doFetch)]);
   const tiles = renderTiles({ ...index, contributions });
   return {
-    body: [`<!-- v:${hashOf(tiles.light, tiles.dark)} -->`, `<p>${picture('tiles', tiles)}</p>`].join('\n'),
+    body: [`<!-- v:${hashOf(tiles.light, tiles.dark)} -->`, `<p>${themed('tiles', tiles)}</p>`].join('\n'),
     assets: { 'tiles.light.svg': tiles.light, 'tiles.dark.svg': tiles.dark },
   };
 }
 
-async function snakeSection(doFetch, token, now) {
-  const snake = renderSnake(await fetchCalendar(token, now, doFetch));
+async function snakeSection(doFetch) {
+  const snake = renderSnake(await fetchCalendar(doFetch));
   return {
-    body: [`<!-- v:${hashOf(snake.light, snake.dark)} -->`, `<p>${picture('snake', snake)}</p>`].join('\n'),
+    body: [`<!-- v:${hashOf(snake.light, snake.dark)} -->`, `<p>${themed('snake', snake)}</p>`].join('\n'),
     assets: { 'snake.light.svg': snake.light, 'snake.dark.svg': snake.dark },
   };
 }
@@ -232,63 +273,47 @@ async function quoteSection(indexPromise, now) {
   return { body: `<p><em>${text(quote.text)}</em><br>\n<sub>${text(quote.author)}</sub></p>`, assets: {} };
 }
 
-// The Connect Four row: a chip per column, each a link to a prefilled new issue
-// for the side whose turn it is, above the board. The chips share the board's
-// column pitch and sit side by side without whitespace, so they line up with
-// its columns. The link carries only a title; the issue workflow reads nothing else.
+// The Connect Four card, as one line of images with no space between them (a
+// space would split the card): the left edge, a slice per column, each a link to
+// a prefilled new issue for the side whose turn it is, and the text. The link
+// carries only a title; the issue workflow reads nothing else.
 function connect4Section(state) {
   validateState(state);
   const login = encodeURIComponent(config.login);
-  const board = renderBoard(state);
-  const assets = {};
-  addAssets(assets, 'connect4', board);
-  const chips = [];
-  for (let column = 1; column <= COLUMNS; column += 1) {
-    const svgs = renderColumnChip(column);
-    const name = `connect4-col-${column}`;
-    addAssets(assets, name, svgs);
-    const title = encodeURIComponent(`connect4|drop|${state.turn}|${column}`);
-    chips.push(`<a href="https://github.com/${login}/${login}/issues/new?title=${title}">${picture(name, svgs)}</a>`);
-  }
-  const names = Object.keys(assets).sort();
   // A count of zero is left out; with both at zero there is no counts sentence.
   const counts = [];
   if (state.moves > 0) counts.push(copy.connect4.counts.moves.replace('{count}', state.moves));
   if (state.games > 0) counts.push(copy.connect4.counts.games.replace('{count}', state.games));
-  const sentence = counts.length > 0 ? ` ${counts.join(', ')}.` : '';
+  const intro = counts.length > 0 ? `${copy.connect4.intro} ${counts.join(', ')}.` : copy.connect4.intro;
+  const card = renderConnect4(state, { title: copy.connect4.title, intro });
+  const assets = {};
+  addAssets(assets, 'connect4-edge', card.edge);
+  addAssets(assets, 'connect4-text', card.text);
+  const pieces = [themed('connect4-edge', card.edge, { top: true })];
+  card.columns.forEach((svgs, i) => {
+    const name = `connect4-col-${i + 1}`;
+    addAssets(assets, name, svgs);
+    const title = encodeURIComponent(`connect4|drop|${state.turn}|${i + 1}`);
+    pieces.push(themed(name, svgs, { top: true, href: `https://github.com/${login}/${login}/issues/new?title=${title}` }));
+  });
+  pieces.push(themed('connect4-text', card.text, { top: true }));
+  const names = Object.keys(assets).sort();
   return {
-    body: [
-      `<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`,
-      '<table>',
-      '<tr>',
-      // nowrap keeps the seven chips on one line above the board.
-      `<td nowrap>${chips.join('')}<br>${picture('connect4', board)}</td>`,
-      `<td><b>${text(copy.connect4.title)}</b><br>${text(copy.connect4.intro)}${text(sentence)}</td>`,
-      '</tr>',
-      '</table>',
-    ].join('\n'),
+    body: [`<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`, `<p>${pieces.join('')}</p>`].join('\n'),
     assets,
   };
 }
 
-// The poke row: the count and a button that opens a prefilled new issue. The link
-// carries only the title the issue workflow accepts.
+// The poke card: the count and a button, the whole card a link to a prefilled new
+// issue. The link carries only the title the issue workflow accepts.
 function pokeSection(state) {
   validateState(state);
   const login = encodeURIComponent(config.login);
-  const svgs = renderLinkPill(copy.poke.button.label, copy.poke.button.color);
-  const href = `https://github.com/${login}/${login}/issues/new?title=${encodeURIComponent('poke')}`;
   const [before, after] = copy.poke.text.split('{count}');
+  const svgs = renderPoke({ before: before.trim(), count: state.pokes, after: after.trim(), button: copy.poke.button });
+  const href = `https://github.com/${login}/${login}/issues/new?title=${encodeURIComponent('poke')}`;
   return {
-    body: [
-      `<!-- v:${hashOf(svgs.light, svgs.dark)} -->`,
-      '<table>',
-      '<tr>',
-      `<td>${text(before)} <b>${state.pokes}</b> ${text(after)}</td>`,
-      `<td align="right"><a href="${esc(href)}">${picture('poke', svgs)}</a></td>`,
-      '</tr>',
-      '</table>',
-    ].join('\n'),
+    body: [`<!-- v:${hashOf(svgs.light, svgs.dark)} -->`, `<p>${themed('poke', svgs, { href })}</p>`].join('\n'),
     assets: { 'poke.light.svg': svgs.light, 'poke.dark.svg': svgs.dark },
   };
 }
@@ -302,7 +327,7 @@ async function settle(promise) {
   }
 }
 
-export async function build({ fetch: doFetch, now, readme, token, state }) {
+export async function build({ fetch: doFetch, now, readme, state }) {
   const indexPromise = loadIndex(doFetch);
   indexPromise.catch(() => {});
   const sections = {
@@ -313,8 +338,8 @@ export async function build({ fetch: doFetch, now, readme, token, state }) {
     poke: state === undefined ? null : await settle(Promise.resolve().then(() => pokeSection(state))),
   };
   const [tiles, snake, writing, shipped, quote] = await Promise.all([
-    settle(tilesSection(indexPromise, doFetch, token)),
-    settle(snakeSection(doFetch, token, now)),
+    settle(tilesSection(indexPromise, doFetch, now)),
+    settle(snakeSection(doFetch)),
     settle(writingSection(doFetch)),
     settle(shippedSection(doFetch)),
     settle(quoteSection(indexPromise, now)),
@@ -342,7 +367,7 @@ const ASSET_NAME = /^[a-z0-9-]+\.(?:light|dark)\.svg$/;
 
 // Reads the README and the interactive state, builds, and writes whatever changed.
 // A missing or invalid state file leaves the interactive blocks as they were.
-export async function runBuild({ now = new Date(), token } = {}) {
+export async function runBuild({ now = new Date() } = {}) {
   const readme = readRepoText('README.md');
   let state;
   try {
@@ -350,7 +375,7 @@ export async function runBuild({ now = new Date(), token } = {}) {
   } catch {
     state = undefined;
   }
-  const result = await build({ fetch: fetchPublic, now, readme, token, state });
+  const result = await build({ fetch: fetchPublic, now, readme, state });
   const names = Object.keys(result.assets);
   for (const name of names) {
     if (!ASSET_NAME.test(name)) throw new Error('bad asset name');
@@ -361,5 +386,5 @@ export async function runBuild({ now = new Date(), token } = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await runBuild({ token: process.env.GITHUB_TOKEN });
+  await runBuild();
 }

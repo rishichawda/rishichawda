@@ -1,6 +1,6 @@
 {
   "login": "rishichawda",
-  "allowedHosts": ["rishikc.com", "api.github.com", "raw.githubusercontent.com"],
+  "allowedHosts": ["github.com", "rishikc.com", "api.github.com", "raw.githubusercontent.com"],
   "feedUrl": "https://rishikc.com/rss.xml",
   "indexUrl": "https://rishikc.com/api/search-index.json",
   "cutoffHour": 18

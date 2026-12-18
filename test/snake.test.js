@@ -1,20 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderSnake } from '../src/render/snake.js';
-import { fetchCalendar, CALENDAR_WEEKS } from '../src/sources/github.js';
 
 // A synthetic calendar: level = (week + day) % 4, so every level appears.
 const levels = Array.from({ length: 40 }, (_, w) => Array.from({ length: 7 }, (_, d) => (w + d) % 4));
-const NOW = new Date('2026-12-18T06:00:00Z');
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
-
-function calendarBody(weeks) {
-  return { data: { user: { contributionsCollection: { contributionCalendar: { weeks } } } } };
-}
-const LEVEL_NAMES = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE'];
-const fakeWeeks = (count) => Array.from({ length: count }, (_, w) => ({
-  contributionDays: Array.from({ length: 7 }, (_, d) => ({ weekday: d, contributionLevel: LEVEL_NAMES[(w + d) % 4] })),
-}));
 
 test('renderSnake draws 280 squares in a 40 by 7 grid, both themes, well formed', () => {
   const svgs = renderSnake(levels);
@@ -72,49 +61,4 @@ test('renderSnake treats unknown levels as empty and rejects a wrong shape', () 
   assert.throws(() => renderSnake(levels.slice(1)), TypeError);
   assert.throws(() => renderSnake(levels.map((w) => w.slice(1))), TypeError);
   assert.throws(() => renderSnake(null), TypeError);
-});
-
-test('fetchCalendar keeps the last 40 weeks as levels 0 to 3', async () => {
-  const calls = [];
-  const doFetch = async (url, init) => {
-    calls.push({ url, init });
-    return json(calendarBody(fakeWeeks(41)));
-  };
-  const grid = await fetchCalendar('tok', NOW, doFetch);
-  assert.equal(grid.length, CALENDAR_WEEKS);
-  assert.ok(grid.every((week) => week.length === 7));
-  assert.equal(grid[0][0], (1 + 0) % 4);
-  assert.equal(grid[39][6], (40 + 6) % 4);
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://api.github.com/graphql');
-  const sent = JSON.parse(calls[0].init.body);
-  assert.match(sent.query, /contributionLevel/);
-  assert.doesNotMatch(sent.query, /contributionCount|totalContributions|repository/);
-  assert.equal(sent.variables.to, NOW.toISOString());
-});
-
-test('fetchCalendar maps the fourth quartile to level 3 and pads missing weeks and days', async () => {
-  const weeks = [{ contributionDays: [{ weekday: 2, contributionLevel: 'FOURTH_QUARTILE' }] }];
-  const grid = await fetchCalendar('tok', NOW, async () => json(calendarBody(weeks)));
-  assert.equal(grid.length, 40);
-  assert.deepEqual(grid[39], [0, 0, 3, 0, 0, 0, 0]);
-  assert.deepEqual(grid[0], [0, 0, 0, 0, 0, 0, 0]);
-});
-
-test('fetchCalendar rejects bad responses with fixed messages', async () => {
-  const bad = [
-    calendarBody('nope'),
-    calendarBody([{ contributionDays: [{ weekday: 7, contributionLevel: 'NONE' }] }]),
-    calendarBody([{ contributionDays: [{ weekday: 1, contributionLevel: 'constructor' }] }]),
-    calendarBody([{ contributionDays: [{ weekday: 1, contributionLevel: 'SIXTH_QUARTILE' }] }]),
-    calendarBody([{}]),
-    { errors: [{ message: 'secret server text' }] },
-    { data: { user: null } },
-  ];
-  for (const body of bad) {
-    await assert.rejects(fetchCalendar('tok', NOW, async () => json(body)), { message: 'graphql error' });
-  }
-  await assert.rejects(fetchCalendar('tok', NOW, async () => json({}, 502)), { message: 'graphql error' });
-  await assert.rejects(fetchCalendar('', NOW, async () => assert.fail('no call')), { message: 'token required' });
-  await assert.rejects(fetchCalendar('tok', new Date('x'), async () => assert.fail('no call')), { message: 'invalid date' });
 });

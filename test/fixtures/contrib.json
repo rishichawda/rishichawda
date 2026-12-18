@@ -1,9 +1,0 @@
-{
-  "user": { "data": { "user": { "createdAt": "2024-06-15T10:00:00Z" } } },
-  "years": {
-    "2024": { "data": { "user": { "contributionsCollection": { "contributionCalendar": { "totalContributions": 11 } } } } },
-    "2025": { "data": { "user": { "contributionsCollection": { "contributionCalendar": { "totalContributions": 220 } } } } },
-    "2026": { "data": { "user": { "contributionsCollection": { "contributionCalendar": { "totalContributions": 3300 } } } } }
-  },
-  "error": { "errors": [{ "message": "synthetic failure" }], "data": null }
-}

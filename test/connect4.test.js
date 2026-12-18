@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyDrop, isDraw, winner } from '../src/connect4.js';
-import { renderBoard, renderColumnChip } from '../src/render/connect4.js';
+import { COLUMNS, ROWS, renderConnect4 } from '../src/render/connect4.js';
 import { validateState } from '../src/state.js';
 
 const emptyBoard = () => Array.from({ length: 6 }, () => Array(7).fill(null));
@@ -180,52 +180,74 @@ test('applyDrop throws fixed messages for an invalid side, column, login or stat
   assert.throws(() => applyDrop({ nope: true }, 'ada', 'red', 1), { message: 'invalid state' });
 });
 
-test('renderBoard draws row 0 at the bottom and is well formed', () => {
+const COPY = { title: 'Play Connect Four with me', intro: 'Click a column number to drop your disc. 3 moves so far, 0 games finished.' };
+const size = (svg) => /^<svg [^>]*width="(\d+)" height="(\d+)" viewBox="0 0 \1 \2" role="img">/.exec(svg).slice(1).map(Number);
+
+test('renderConnect4 cuts the 760 by 244 card into an edge, seven slices and the text', () => {
+  const card = renderConnect4(stateWith(), COPY);
+  assert.equal(card.columns.length, COLUMNS);
+  for (const theme of ['light', 'dark']) {
+    assert.deepEqual(size(card.edge[theme]), [20, 244]);
+    assert.deepEqual(size(card.text[theme]), [530, 244]);
+    for (const slice of card.columns) assert.deepEqual(size(slice[theme]), [30, 244]);
+  }
+  assert.equal(20 + COLUMNS * 30 + 530, 760);
+});
+
+test('renderConnect4 draws row 0 at the bottom of each slice, with its own column of discs', () => {
   const s = stateWith({ turn: 'blue', moves: 3 });
   s.board[0][0] = 'red';
   s.board[0][1] = 'blue';
   s.board[1][0] = 'red';
+  const card = renderConnect4(s, COPY);
   for (const theme of ['light', 'dark']) {
-    const svg = renderBoard(s)[theme];
-    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="238" height="\d+" viewBox="0 0 238 \d+" role="img">/);
-    assert.match(svg, /<title>[^<]+<\/title>/);
-    assert.equal(svg.match(/<svg/g).length, 1);
-    assert.doesNotMatch(svg, /href|url\(|@import|<image|<script|http:\/\/(?!www\.w3\.org)/);
-    const discs = [...svg.matchAll(/<circle class="(\w+)" cx="([\d.]+)" cy="([\d.]+)"/g)]
-      .map((m) => ({ cls: m[1], cx: Number(m[2]), cy: Number(m[3]) }));
-    assert.equal(discs.length, 42);
-    const xs = discs.map((d) => d.cx);
-    const ys = discs.map((d) => d.cy);
-    const at = (column, fromBottom) => discs.find((d) => d.cx === Math.min(...xs) + column * 34
-      && d.cy === Math.max(...ys) - fromBottom * 34);
-    assert.equal(at(0, 0).cls, 'red');
-    assert.equal(at(1, 0).cls, 'blue');
-    assert.equal(at(0, 1).cls, 'red');
-    assert.equal(at(1, 1).cls, 'empty');
-    assert.equal(discs.filter((d) => d.cls === 'red').length, 2);
-    assert.equal(discs.filter((d) => d.cls === 'blue').length, 1);
-    assert.equal(discs.filter((d) => d.cls === 'empty').length, 39);
+    const discs = card.columns.map((slice) => [...slice[theme].matchAll(/<circle class="(\w+)" cx="([\d.]+)" cy="([\d.]+)"/g)]
+      .map((m) => ({ cls: m[1], cx: Number(m[2]), cy: Number(m[3]) })));
+    for (const column of discs) {
+      assert.equal(column.length, ROWS);
+      // The discs of one column share an x; the top row is drawn first, row 0 last.
+      assert.equal(new Set(column.map((d) => d.cx)).size, 1);
+      const ys = column.map((d) => d.cy);
+      assert.deepEqual(ys, [...ys].sort((a, b) => a - b), 'listed from the top down');
+    }
+    assert.deepEqual(discs[0].map((d) => d.cls), ['e', 'e', 'e', 'e', 'red', 'red']);
+    assert.deepEqual(discs[1].map((d) => d.cls), ['e', 'e', 'e', 'e', 'e', 'blue']);
+    for (const column of discs.slice(2)) assert.ok(column.every((d) => d.cls === 'e'));
+    // The discs sit at the pitch of the board in the mock-up, 28.7px apart, across slices.
+    const centers = discs.map((column) => column[0].cx + (discs.indexOf(column) * 30));
+    for (let i = 1; i < centers.length; i += 1) assert.ok(Math.abs(centers[i] - centers[i - 1] - 28.71) < 0.05);
   }
 });
 
-test('renderBoard title states disc counts and whose turn it is, in words', () => {
+test('each slice carries its column number, a link-ready title and the state in words', () => {
   const s = stateWith({ turn: 'blue' });
   s.board[0][0] = 'red';
-  const title = /<title>([^<]*)<\/title>/.exec(renderBoard(s).light)[1];
-  assert.match(title, /1 red/);
-  assert.match(title, /0 yellow/);
-  assert.match(title, /yellow to drop next/);
+  const card = renderConnect4(s, COPY);
+  card.columns.forEach((slice, i) => {
+    for (const theme of ['light', 'dark']) {
+      assert.match(slice[theme], new RegExp(`<text [^>]*>${i + 1}</text>`));
+      assert.match(slice[theme], new RegExp(`<title>Drop a disc in column ${i + 1}</title>`));
+      assert.match(slice[theme], /<desc>1 red discs, 0 yellow discs, yellow to drop next<\/desc>/);
+      // The frame is one 210px rectangle cut by the image edge, so only the ends are rounded.
+      assert.match(slice[theme], new RegExp(`<rect x="${-30 * i}" y="\\d+" width="210"`));
+      assert.doesNotMatch(slice[theme], /href|url\(|@import|<image|<script|http:\/\/(?!www\.w3\.org)/);
+    }
+  });
 });
 
-test('renderColumnChip is a fixed-width themed chip with its digit', () => {
-  for (const column of [1, 7]) {
-    const chip = renderColumnChip(column);
-    for (const theme of ['light', 'dark']) {
-      assert.match(chip[theme], /width="34" height="\d+"/);
-      assert.match(chip[theme], new RegExp(`>${column}</text>`));
-      assert.doesNotMatch(chip[theme], /href|url\(|<script|<image/);
-    }
+test('the card text escapes its copy and wraps inside the right-hand piece', () => {
+  const card = renderConnect4(stateWith(), { title: 'A <b> & "q"', intro: 'word '.repeat(80) });
+  for (const theme of ['light', 'dark']) {
+    const svg = card.text[theme];
+    assert.ok(svg.includes('A &lt;b&gt; &amp; &quot;q&quot;'));
+    assert.doesNotMatch(svg, /<b>/);
+    assert.ok((svg.match(/class="p"/g) ?? []).length <= 3);
+    assert.match(svg, /…<\/text>/);
   }
-  assert.throws(() => renderColumnChip(0), RangeError);
-  assert.throws(() => renderColumnChip(8), RangeError);
+});
+
+test('the edge and text pieces round the outer corners of the card', () => {
+  const card = renderConnect4(stateWith(), COPY);
+  assert.match(card.edge.dark, /<path d="M20 0H10A10 10 0 0 0 0 10V234A10 10 0 0 0 10 244H20Z"/);
+  assert.match(card.text.dark, /<path d="M0 0H520A10 10 0 0 1 530 10V234A10 10 0 0 1 520 244H0Z"/);
 });
