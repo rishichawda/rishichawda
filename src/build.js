@@ -25,7 +25,6 @@ import { renderConnect4 } from './render/connect4.js';
 import { renderListRow, renderShippedRow } from './render/rows.js';
 import { renderAsk, renderPoke } from './render/panels.js';
 import { renderSnake } from './render/snake.js';
-import { PAGE_WIDTH } from './render/theme.js';
 
 const config = JSON.parse(readRepoText('data', 'config.json'));
 const copy = JSON.parse(readRepoText('data', 'readme.json'));
@@ -100,17 +99,11 @@ function heightOf(svg) {
 // that is not a link is wrapped in one by GitHub, so the fragment goes on both.
 // `inline` images sit in a line of text (a heading): they carry their height
 // and are aligned to the middle of the line; `top` images are stacked in rows.
-// `share`: size the image as a share of the page width, in percent, with no height. The
-// Connect Four card is cut into nine images in one row; with fixed pixel widths they
-// stop fitting on a narrow screen and wrap, so each takes its share of the row and the
-// row scales as one card. The share is rounded down so the row never adds up to over 100.
-const shareOf = (svgs) => `${Math.floor((widthOf(svgs.light) / PAGE_WIDTH) * 100000) / 1000}%`;
-
-function themed(name, svgs, { inline = false, top = false, href = null, share = false } = {}) {
+function themed(name, svgs, { inline = false, top = false, href = null } = {}) {
   // `absmiddle` centers an inline pill on the heading text; `middle` leaves it
   // about 7px low. GitHub keeps both, and `top` for stacked rows.
   const align = inline ? ' align="absmiddle"' : top ? ' align="top"' : '';
-  const size = `${share ? `width="${shareOf(svgs)}"` : `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}"`}${align}`;
+  const size = `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}"${align}`;
   return ['dark', 'light'].map((theme) => {
     const fragment = `#gh-${theme}-mode-only`;
     const img = `<img src="assets/${name}.${theme}.svg${fragment}" ${size} alt="${altOf(svgs[theme])}">`;
@@ -304,14 +297,14 @@ function connect4Section(state) {
   const assets = {};
   addAssets(assets, 'connect4-edge', card.edge);
   addAssets(assets, 'connect4-text', card.text);
-  const pieces = [themed('connect4-edge', card.edge, { top: true, share: true })];
+  const pieces = [themed('connect4-edge', card.edge, { top: true })];
   card.columns.forEach((svgs, i) => {
     const name = `connect4-col-${i + 1}`;
     addAssets(assets, name, svgs);
     const title = encodeURIComponent(`connect4|drop|${state.turn}|${i + 1}`);
-    pieces.push(themed(name, svgs, { top: true, share: true, href: `https://github.com/${login}/${login}/issues/new?title=${title}` }));
+    pieces.push(themed(name, svgs, { top: true, href: `https://github.com/${login}/${login}/issues/new?title=${title}` }));
   });
-  pieces.push(themed('connect4-text', card.text, { top: true, share: true }));
+  pieces.push(themed('connect4-text', card.text, { top: true }));
   const names = Object.keys(assets).sort();
   return {
     body: [`<!-- v:${hashOf(...names, ...names.map((n) => assets[n]))} -->`, `<p>${pieces.join('')}</p>`].join('\n'),
