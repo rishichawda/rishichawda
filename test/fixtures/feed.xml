@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Example Site</title>
+    <link>https://example.test/</link>
+    <description>Synthetic feed for tests</description>
+    <item>
+      <title>Older essay about gardens</title>
+      <link>https://rishikc.com/articles/older-essay/</link>
+      <guid>https://rishikc.com/articles/older-essay/</guid>
+      <description>First &amp; second thoughts</description>
+      <pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+      <dc:creator>Test Author</dc:creator>
+      <category>alpha</category>
+      <category>beta</category>
+    </item>
+    <item>
+      <title>Newest pattern &amp; its &quot;quoted&quot; name</title>
+      <link>https://rishikc.com/patterns/newest-pattern/</link>
+      <guid>https://rishikc.com/patterns/newest-pattern/</guid>
+      <description>It&apos;s a &lt;b&gt;pattern&lt;/b&gt; &#38; more &#x41;</description>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <dc:creator>Test Author</dc:creator>
+      <category>gamma</category>
+    </item>
+    <item>
+      <title>Middle short note</title>
+      <link>https://rishikc.com/bits/middle-note/</link>
+      <guid>https://rishikc.com/bits/middle-note/</guid>
+      <description>Short body</description>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <dc:creator>Test Author</dc:creator>
+    </item>
+    <item>
+      <description>An item with no title</description>
+      <link>https://rishikc.com/articles/untitled/</link>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>An item with no link</title>
+      <description>Nothing to point at</description>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title><![CDATA[Cdata title & more]]></title>
+      <link>https://rishikc.com/articles/cdata-title/</link>
+      <description>&amp;lt; stays literal</description>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+      <category>alpha</category>
+      <category>alpha</category>
+    </item>
+  </channel>
+</rss>

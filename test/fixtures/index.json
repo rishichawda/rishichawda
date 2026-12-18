@@ -1,0 +1,19 @@
+{
+  "items": [
+    { "id": "e1", "type": "essay", "title": "Essay one", "description": "d", "href": "/articles/one/", "date": "2026-01-01", "tags": ["a"], "searchableContent": "x" },
+    { "id": "e2", "type": "essay", "title": "Essay two", "description": "d", "href": "/articles/two/", "date": "2026-01-02", "tags": [], "searchableContent": "x" },
+    { "id": "e3", "type": "essay", "title": "Essay three", "description": "d", "href": "/articles/three/", "tags": [], "searchableContent": "x" },
+    { "id": "b1", "type": "book", "title": "Book one", "description": "d", "href": "/books/one/", "tags": [], "searchableContent": "x" },
+    { "id": "b2", "type": "book", "title": "Book two", "description": "d", "href": "/books/two/", "tags": [], "searchableContent": "x" },
+    { "id": "p1", "type": "photo", "title": "Gallery one", "description": "d", "href": "/photos/one/", "tags": [], "searchableContent": "x" },
+    { "id": "n1", "type": "note", "title": "Note one", "description": "d", "href": "/bits/one/", "tags": [], "searchableContent": "x" },
+    { "id": "pt1", "type": "pattern", "title": "Pattern one", "description": "d", "href": "/patterns/one/", "tags": [], "searchableContent": "x" },
+    { "id": "pr1", "type": "project", "title": "Project one", "description": "d", "href": "/projects/one/", "tags": [], "searchableContent": "x" },
+    { "id": "l1", "type": "link", "title": "Link one", "description": "d", "href": "/links/one/", "tags": [], "searchableContent": "x" },
+    { "id": "q1", "type": "quote", "title": "Synthetic quote alpha", "description": "Author A", "href": "/quotes/1/", "tags": [], "searchableContent": "x" },
+    { "id": "q2", "type": "quote", "title": "Synthetic quote beta", "description": "", "href": "/quotes/2/", "tags": [], "searchableContent": "x" },
+    { "id": "q3", "type": "quote", "title": "Synthetic quote gamma", "description": "Author C", "href": "/quotes/3/", "tags": [], "searchableContent": "x" },
+    { "id": "q4", "type": "quote", "title": "Synthetic quote delta", "description": "   ", "href": "/quotes/4/", "tags": [], "searchableContent": "x" },
+    { "id": "q5", "type": "quote", "title": "Synthetic quote epsilon", "description": "Author E", "href": "/quotes/5/", "tags": [], "searchableContent": "x" }
+  ]
+}
