@@ -201,21 +201,36 @@ test('renderConnect4 draws row 0 at the bottom of each slice, with its own colum
   s.board[1][0] = 'red';
   const card = renderConnect4(s, COPY);
   for (const theme of ['light', 'dark']) {
-    const discs = card.columns.map((slice) => [...slice[theme].matchAll(/<circle class="(\w+)" cx="([\d.]+)" cy="([\d.]+)"/g)]
+    const discs = card.columns.map((slice) => [...slice[theme].matchAll(/<circle class="(\w+)" cx="(-?[\d.]+)" cy="([\d.]+)"/g)]
       .map((m) => ({ cls: m[1], cx: Number(m[2]), cy: Number(m[3]) })));
-    for (const column of discs) {
+    // A slice also draws the discs that spill in from its neighbours; its own column is the
+    // one whose discs are centred inside it.
+    const own = discs.map((slice) => slice.filter((d) => d.cx > 0 && d.cx < 30));
+    for (const column of own) {
       assert.equal(column.length, ROWS);
       // The discs of one column share an x; the top row is drawn first, row 0 last.
       assert.equal(new Set(column.map((d) => d.cx)).size, 1);
       const ys = column.map((d) => d.cy);
       assert.deepEqual(ys, [...ys].sort((a, b) => a - b), 'listed from the top down');
     }
-    assert.deepEqual(discs[0].map((d) => d.cls), ['e', 'e', 'e', 'e', 'red', 'red']);
-    assert.deepEqual(discs[1].map((d) => d.cls), ['e', 'e', 'e', 'e', 'e', 'blue']);
-    for (const column of discs.slice(2)) assert.ok(column.every((d) => d.cls === 'e'));
+    assert.deepEqual(own[0].map((d) => d.cls), ['e', 'e', 'e', 'e', 'red', 'red']);
+    assert.deepEqual(own[1].map((d) => d.cls), ['e', 'e', 'e', 'e', 'e', 'blue']);
+    for (const column of own.slice(2)) assert.ok(column.every((d) => d.cls === 'e'));
     // The discs sit at the pitch of the board in the mock-up, 28.7px apart, across slices.
-    const centers = discs.map((column) => column[0].cx + (discs.indexOf(column) * 30));
+    const centers = own.map((column, i) => column[0].cx + i * 30);
     for (let i = 1; i < centers.length; i += 1) assert.ok(Math.abs(centers[i] - centers[i - 1] - 28.71) < 0.05);
+    // Every disc is drawn whole: each slice it reaches into also draws it. Without this the
+    // outer columns lose a sliver of a disc at the slice boundary.
+    const radius = Number(card.columns[0][theme].match(/<circle[^>]* r="([\d.]+)"/)[1]);
+    centers.forEach((center, column) => {
+      const first = Math.floor((center - radius) / 30);
+      const last = Math.floor((center + radius) / 30);
+      for (let slice = first; slice <= last; slice += 1) {
+        assert.ok(Math.abs(slice - column) <= 1, `column ${column + 1}'s disc reaches slice ${slice + 1}`);
+        const drawn = discs[slice].some((d) => Math.abs(d.cx + slice * 30 - center) < 0.01);
+        assert.ok(drawn, `slice ${slice + 1} draws column ${column + 1}'s disc`);
+      }
+    });
   }
 });
 

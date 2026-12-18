@@ -58,11 +58,16 @@ function renderSlice(s, index, theme) {
   ].join('');
   const left = index * SLICE;
   const discs = [];
-  for (let row = ROWS - 1; row >= 0; row -= 1) {
-    const cls = s.board[row][index] ?? 'e';
-    const cx = +(FRAME.padding + DISC / 2 + index * PITCH - left).toFixed(2);
-    const cy = +(BOARD_TOP + FRAME.padding + DISC / 2 + (ROWS - 1 - row) * PITCH).toFixed(2);
-    discs.push(`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${+(DISC / 2).toFixed(2)}"/>`);
+  // A disc is wider than its share of the board in the outer columns, so it spills
+  // into the next slice. Each slice also draws its neighbours' discs; the image's
+  // own edge cuts them, and together the slices show every disc whole.
+  for (let column = Math.max(0, index - 1); column <= Math.min(COLUMNS - 1, index + 1); column += 1) {
+    for (let row = ROWS - 1; row >= 0; row -= 1) {
+      const cls = s.board[row][column] ?? 'e';
+      const cx = +(FRAME.padding + DISC / 2 + column * PITCH - left).toFixed(2);
+      const cy = +(BOARD_TOP + FRAME.padding + DISC / 2 + (ROWS - 1 - row) * PITCH).toFixed(2);
+      discs.push(`<circle class="${cls}" cx="${cx}" cy="${cy}" r="${+(DISC / 2).toFixed(2)}"/>`);
+    }
   }
   const body = `<rect width="${SLICE}" height="${CARD_HEIGHT}" fill="${t.surface}"/>`
     + `<rect x="0" y="${EDGE}" width="${CHIP.width}" height="${CHIP.height}" rx="${CHIP.radius}" fill="${t.chip}"/>`
