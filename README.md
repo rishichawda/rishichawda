@@ -19,7 +19,7 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 
 <!-- auto:language:start -->
 <!-- v:a03b7f85bfc9 -->
-<h3>About me, as code <img src="assets/language.dark.svg#gh-dark-mode-only" width="151" height="22" align="absmiddle" alt="Today&#39;s language: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="151" height="22" align="absmiddle" alt="Today&#39;s language: C++"></h3>
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"></p>
 
 ```cpp
 #include <optional>
@@ -76,7 +76,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:8ddb1db804c2 -->
+<!-- v:affc1e437b7f -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="758" height="131" alt="Contribution squares for the last 40 weeks, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="758" height="131" alt="Contribution squares for the last 40 weeks, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -106,7 +106,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 10:44 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 10:55 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:459f5ee892f1 -->

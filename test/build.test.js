@@ -342,12 +342,16 @@ test('headings carry their label chip inline, from data/readme.json', async () =
   }
 });
 
-test('the language pill sits on the About me heading line', async () => {
+test('the language block has no heading: the pill alone, then the code', async () => {
   const out = await run();
   const language = pickLanguage(NOW);
-  const heading = block(out.readme, 'language').split('\n').find((l) => l.startsWith('<h3>'));
-  assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <img`));
-  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="absmiddle" alt="${COPY.languagePill.replace('{label}', language.label).replace(/'/g, '&#39;').replace(/[+()]/g, '\\$&')}"></h3>$`));
+  const lines = block(out.readme, 'language').split('\n').filter(Boolean);
+  assert.ok(!lines.some((l) => l.startsWith('<h3>')), 'no heading');
+  assert.ok(!COPY.headings.some((h) => h.id === 'language'), 'no heading text in data');
+  const pill = lines.find((l) => l.startsWith('<p>'));
+  const alt = COPY.languagePill.replace('{label}', language.label).replace(/'/g, '&#39;').replace(/[+()]/g, '\\$&');
+  assert.match(pill, new RegExp(`^<p><img src="assets/language\\.dark\\.svg#gh-dark-mode-only" width="\\d+" height="\\d+" align="top" alt="${alt}"><img src="assets/language\\.light\\.svg#gh-light-mode-only"`));
+  assert.ok(lines.indexOf(pill) < lines.findIndex((l) => l.startsWith('```')), 'pill comes before the code');
 });
 
 test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {
@@ -515,7 +519,7 @@ test('the poke copy comes from data/readme.json, not the README template', () =>
 test('the snake block shows the public calendar squares and stays put when the page fails', async () => {
   const first = await run();
   assert.match(block(first.readme, 'snake'), /src="assets\/snake\.dark\.svg#gh-dark-mode-only"/);
-  assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l\d"/g) ?? []).length, 280);
+  assert.equal((first.assets['snake.dark.svg'].match(/<rect class="l[0-3]/g) ?? []).length, 280);
   const failed = await build({ fetch: fakeFetch({ contributions: 502 }), now: NOW, readme: first.readme, state: STATE });
   assert.equal(block(failed.readme, 'snake'), block(first.readme, 'snake'));
   assert.equal(failed.assets['snake.dark.svg'], undefined);

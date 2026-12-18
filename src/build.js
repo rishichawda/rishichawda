@@ -182,7 +182,8 @@ function languageSection(now) {
   return {
     body: [
       `<!-- v:${hashOf(pill.light, pill.dark)} -->`,
-      `<h3>${headingText('language')} ${themed('language', pill, { inline: true })}</h3>`,
+      // No heading: the pill alone says what the code is and why it changes.
+      `<p>${themed('language', pill, { top: true })}</p>`,
       '',
       `${fence}${language.fence}`,
       snippet,

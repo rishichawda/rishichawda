@@ -50,10 +50,6 @@
   },
   "headings": [
     {
-      "id": "language",
-      "text": "About me, as code"
-    },
-    {
       "id": "writing",
       "text": "Latest writing",
       "label": "auto"
