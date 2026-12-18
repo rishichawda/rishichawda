@@ -13,13 +13,13 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:4788ce717b21 -->
-<p><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,559 contributions on GitHub"><img src="assets/tiles.light.svg#gh-light-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,559 contributions on GitHub"></p>
+<!-- v:835422be1407 -->
+<p><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,560 contributions on GitHub"><img src="assets/tiles.light.svg#gh-light-mode-only" width="760" height="77" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,560 contributions on GitHub"></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
 <!-- v:5dfccff6f15c -->
-<h3>About me, as code <img src="assets/language.dark.svg#gh-dark-mode-only" width="168" height="22" align="middle" alt="Language of the day: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="168" height="22" align="middle" alt="Language of the day: C++"></h3>
+<h3>About me, as code <img src="assets/language.dark.svg#gh-dark-mode-only" width="168" height="22" align="absmiddle" alt="Language of the day: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="168" height="22" align="absmiddle" alt="Language of the day: C++"></h3>
 
 ```cpp
 #include <optional>
@@ -49,7 +49,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:language:end -->
 
 <!-- auto:heading-writing:start -->
-<h3>Latest writing <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="middle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="middle" alt="auto, daily"></h3>
+<h3>Latest writing <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
 <!-- auto:heading-writing:end -->
 
 <!-- auto:writing:start -->
@@ -61,7 +61,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:writing:end -->
 
 <!-- auto:heading-shipped:start -->
-<h3>Recently shipped <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="middle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="middle" alt="auto, daily"></h3>
+<h3>Recently shipped <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
 <!-- auto:heading-shipped:end -->
 
 <!-- auto:shipped:start -->
@@ -72,7 +72,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:shipped:end -->
 
 <!-- auto:heading-snake:start -->
-<h3>GitHub activity <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="middle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="middle" alt="auto, daily"></h3>
+<h3>GitHub activity <img src="assets/label-auto.dark.svg#gh-dark-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"><img src="assets/label-auto.light.svg#gh-light-mode-only" width="79" height="20" align="absmiddle" alt="auto, daily"></h3>
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
@@ -91,7 +91,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:poke:end -->
 
 <!-- auto:heading-quote:start -->
-<h3>From my reads <img src="assets/label-quote.dark.svg#gh-dark-mode-only" width="111" height="20" align="middle" alt="new quote daily"><img src="assets/label-quote.light.svg#gh-light-mode-only" width="111" height="20" align="middle" alt="new quote daily"></h3>
+<h3>From my reads <img src="assets/label-quote.dark.svg#gh-dark-mode-only" width="111" height="20" align="absmiddle" alt="new quote daily"><img src="assets/label-quote.light.svg#gh-light-mode-only" width="111" height="20" align="absmiddle" alt="new quote daily"></h3>
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
@@ -106,8 +106,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 10:09 UTC.</sub></p>
+<p><sub>Everything marked auto is rewritten by a scheduled workflow. Last refreshed: 18 Dec 2026, 10:31 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
-<!-- v:40b984259573 -->
+<!-- v:2a9e4bc67a55 -->
 <!-- auto:static:end -->

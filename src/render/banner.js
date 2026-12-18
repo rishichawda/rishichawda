@@ -9,8 +9,10 @@ const TAGLINE = ['I build tools, photograph the light', 'and write down everythi
 
 const WIDTH = 760;
 const HEIGHT = 96;
-const CYCLE_S = 12;
-const STEP_S = 3;
+// Four slots of two seconds. A line fades in over about 0.3s, stays, and is gone
+// again before the next slot starts, so two lines never overlap.
+const CYCLE_S = 8;
+const STEP_S = 2;
 
 function render(theme) {
   const c = THEMES[theme];
@@ -24,7 +26,7 @@ function render(theme) {
     '.last{opacity:1}',
     `.c{animation:cyc ${CYCLE_S}s linear infinite both}`,
     ...[0, 1, 2, 3].map((i) => `.d${i}{animation-delay:${i * STEP_S}s}`),
-    '@keyframes cyc{0%{opacity:0}5%{opacity:1}22%{opacity:1}27%{opacity:0}100%{opacity:0}}',
+    '@keyframes cyc{0%{opacity:0}4%{opacity:1}20%{opacity:1}25%{opacity:0}100%{opacity:0}}',
     '@media (prefers-reduced-motion: reduce){.c{animation:none;opacity:0}.last{opacity:1}}',
   ].join('');
   const lines = LINES.map(

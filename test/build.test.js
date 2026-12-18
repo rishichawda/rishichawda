@@ -322,8 +322,8 @@ test('every image comes as a dark and a light version, each shown by one theme o
 test('headings carry their label chip inline, from data/readme.json', async () => {
   const out = await run();
   const inline = (name, alt) => new RegExp(
-    `<img src="assets/${name}\\.dark\\.svg#gh-dark-mode-only" width="\\d+" height="\\d+" align="middle" alt="${alt}">`
-    + `<img src="assets/${name}\\.light\\.svg#gh-light-mode-only" width="\\d+" height="\\d+" align="middle" alt="${alt}"></h3>`,
+    `<img src="assets/${name}\\.dark\\.svg#gh-dark-mode-only" width="\\d+" height="\\d+" align="absmiddle" alt="${alt}">`
+    + `<img src="assets/${name}\\.light\\.svg#gh-light-mode-only" width="\\d+" height="\\d+" align="absmiddle" alt="${alt}"></h3>`,
   );
   for (const heading of COPY.headings.filter((h) => h.label)) {
     const label = COPY.labels.find((l) => l.id === heading.label);
@@ -347,7 +347,7 @@ test('the language pill sits on the About me heading line', async () => {
   const language = pickLanguage(NOW);
   const heading = block(out.readme, 'language').split('\n').find((l) => l.startsWith('<h3>'));
   assert.ok(heading.startsWith(`<h3>${COPY.headings.find((h) => h.id === 'language').text} <img`));
-  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="middle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></h3>$`));
+  assert.match(heading, new RegExp(`src="assets/language\\.dark\\.svg#gh-dark-mode-only".*height="\\d+" align="absmiddle" alt="Language of the day: ${language.label.replace(/[+()]/g, '\\$&')}"></h3>$`));
 });
 
 test('the banner, masthead and Ask me anything card are single images from data and renderers', async () => {

@@ -100,7 +100,9 @@ function heightOf(svg) {
 // `inline` images sit in a line of text (a heading): they carry their height
 // and are aligned to the middle of the line; `top` images are stacked in rows.
 function themed(name, svgs, { inline = false, top = false, href = null } = {}) {
-  const align = inline ? ' align="middle"' : top ? ' align="top"' : '';
+  // `absmiddle` centers an inline pill on the heading text; `middle` leaves it
+  // about 7px low. GitHub keeps both, and `top` for stacked rows.
+  const align = inline ? ' align="absmiddle"' : top ? ' align="top"' : '';
   const size = `width="${widthOf(svgs.light)}" height="${heightOf(svgs.light)}"${align}`;
   return ['dark', 'light'].map((theme) => {
     const fragment = `#gh-${theme}-mode-only`;
