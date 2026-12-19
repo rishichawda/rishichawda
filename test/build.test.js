@@ -111,6 +111,10 @@ test('fills every auto block', async () => {
   assert.match(block(out.readme, 'language'), new RegExp('```' + language.fence + '\\n'));
   assert.ok(block(out.readme, 'language').includes(loadSnippet(language.id).trimEnd()));
   assert.match(out.assets['tiles.dark.svg'], /3,531/);
+  const tileLinks = block(out.readme, 'tiles');
+  for (const [label, path] of [['Essays', 'articles'], ['Library', 'library'], ['Gallery', 'gallery']]) {
+    assert.ok(tileLinks.includes(`<a href="https://rishikc.com/${path}/">${label}</a>`), `${label} link under the tiles`);
+  }
   for (const name of ['banner', 'masthead', 'tiles', 'card', 'language', 'link-website', 'ask', 'label-auto', 'label-quote', 'writing-1', 'shipped-1', 'poke', 'snake', 'connect4-edge', 'connect4-col-1', 'connect4-col-7', 'connect4-text']) {
     for (const theme of ['light', 'dark']) {
       const key = `${name}.${theme}.svg`;
@@ -215,7 +219,7 @@ test('output contains no text from outside the synthetic fixtures', async () => 
   // Words the build itself adds: labels, units, dates and the language of the day.
   const own = new Set(['article', 'note', 'pushed', 'Dec', 'Nov', 'UTC', 'Newest', 'At', 'a', 'glance', 'Language',
     'of', 'the', 'day', ...language.label.split(/\s+/), 'essays', 'on', 'rishikc.com', 'books', 'shelf',
-    'photo', 'galleries', 'contributions', 'GitHub', 'github.com', 'https', 'rishichawda', 'assets', 'svg']);
+    'photo', 'galleries', 'contributions', '·', 'GitHub', 'github.com', 'https', 'rishichawda', 'assets', 'svg']);
   for (const name of ['tiles', 'writing', 'shipped', 'quote']) {
     const text = block(out.readme, name)
       .replace(/<!--[\s\S]*?-->/g, ' ')

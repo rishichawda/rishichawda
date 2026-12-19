@@ -115,5 +115,19 @@
       "color": "#2F8F57",
       "href": "https://rishikc.com/contact/"
     }
-  }
+  },
+  "tileLinks": [
+    {
+      "label": "Essays",
+      "href": "https://rishikc.com/articles/"
+    },
+    {
+      "label": "Library",
+      "href": "https://rishikc.com/library/"
+    },
+    {
+      "label": "Gallery",
+      "href": "https://rishikc.com/gallery/"
+    }
+  ]
 }

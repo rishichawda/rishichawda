@@ -281,12 +281,27 @@ async function loadIndex(doFetch) {
   return parseIndex(json);
 }
 
+// Real text links under the fact tiles: a click on text inside an SVG shown
+// through <img> does not follow the SVG's own links, so the tiles cannot link.
+function tileLinks() {
+  const items = copy.tileLinks.map((l) => {
+    const href = httpsUrl(l.href);
+    if (!href) throw new Error('data link must be https');
+    return `<a href="${esc(href)}">${text(l.label)}</a>`;
+  });
+  return `<p>${items.join(' · ')}</p>`;
+}
+
 async function tilesSection(indexPromise, doFetch, now) {
   const [index, contributions] = await Promise.all([indexPromise, fetchTotal(now, doFetch)]);
   const assets = {};
   const tiles = responsive(assets, 'tiles', (width) => renderTiles({ ...index, contributions }, width));
   return {
-    body: [`<!-- v:${hashOfAssets(assets)} -->`, `<p>${themed('tiles', tiles.svgs, { sources: tiles.sources })}</p>`].join('\n'),
+    body: [
+      `<!-- v:${hashOfAssets(assets)} -->`,
+      `<p>${themed('tiles', tiles.svgs, { sources: tiles.sources })}</p>`,
+      tileLinks(),
+    ].join('\n'),
     assets,
   };
 }

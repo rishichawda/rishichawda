@@ -15,6 +15,7 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:tiles:start -->
 <!-- v:7799db7512d8 -->
 <p><a href="assets/tiles.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.dark.svg"><img src="assets/tiles.dark.svg#gh-dark-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,600 contributions on GitHub"></picture></a><a href="assets/tiles.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tiles-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tiles-mid.light.svg"><img src="assets/tiles.light.svg#gh-light-mode-only" width="838" alt="At a glance: 40 essays on rishikc.com, 21 books on the shelf, 10 photo galleries, 10,600 contributions on GitHub"></picture></a></p>
+<p><a href="https://rishikc.com/articles/">Essays</a> · <a href="https://rishikc.com/library/">Library</a> · <a href="https://rishikc.com/gallery/">Gallery</a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
