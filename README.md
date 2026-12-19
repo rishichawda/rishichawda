@@ -13,37 +13,33 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:356e2e5a48db -->
-<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 21 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 21 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,600 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,600 contributions on GitHub"></picture></a></p>
+<!-- v:78f158b15256 -->
+<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 44 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 44 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,607 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,607 contributions on GitHub"></picture></a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:a03b7f85bfc9 -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"></p>
+<!-- v:c36b6c1693aa -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="161" height="22" align="top" alt="Today&#39;s language: Swift"><img src="assets/language.light.svg#gh-light-mode-only" width="161" height="22" align="top" alt="Today&#39;s language: Swift"></p>
 
-```cpp
-#include <optional>
-#include <string>
+```swift
+protocol Person {
+    func doing(hour: Int) -> String
+    func favoriteLanguage() -> String?
+    func opinionOf(language: String) -> String
+}
 
-struct Person {
-    virtual std::string doing(int hour) const = 0;
-    virtual std::optional<std::string> favorite_language() const = 0;
-    virtual std::string opinion_of(const std::string &language) const = 0;
-    virtual ~Person() = default;
-};
-
-struct Rishi : Person {
-    std::string doing(int hour) const override {
-        if (hour < 18) return "Chef Infra and Chef Courier";
-        return "photography, cooking, reading, hiking";
+struct Rishi: Person {
+    func doing(hour: Int) -> String {
+        if hour < 18 { return "Chef Infra and Chef Courier" }
+        return "photography, cooking, reading, hiking"
     }
-    std::optional<std::string> favorite_language() const override { return std::nullopt; }
-    std::string opinion_of(const std::string &) const override { return "strong"; }
-};
+    func favoriteLanguage() -> String? { nil }
+    func opinionOf(language: String) -> String { "strong" }
+}
 
-std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language = std::nullopt) {
-    if (favorite_language) throw std::invalid_argument("favorite language rejected: strong opinions about all of them");
-    return std::make_unique<Rishi>();
+func newPerson(favoriteLanguage: String? = nil) -> Person {
+    precondition(favoriteLanguage == nil, "favorite language rejected: strong opinions about all of them")
+    return Rishi()
 }
 ```
 <!-- auto:language:end -->
@@ -65,8 +61,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-shipped:end -->
 
 <!-- auto:shipped:start -->
-<!-- v:4ff9402bbc7d -->
-<p><a href="https://github.com/rishichawda/rishikc.com#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.dark.svg"><img src="assets/shipped-1.dark.svg#gh-dark-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 18 Dec"></picture></a><a href="https://github.com/rishichawda/rishikc.com#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.light.svg"><img src="assets/shipped-1.light.svg#gh-light-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 18 Dec"></picture></a><br>
+<!-- v:8456bdedbe60 -->
+<p><a href="https://github.com/rishichawda/rishikc.com#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.dark.svg"><img src="assets/shipped-1.dark.svg#gh-dark-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 19 Dec"></picture></a><a href="https://github.com/rishichawda/rishikc.com#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.light.svg"><img src="assets/shipped-1.light.svg#gh-light-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 19 Dec"></picture></a><br>
 <a href="https://github.com/rishichawda/remark-notes-plugin#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.dark.svg"><img src="assets/shipped-2.dark.svg#gh-dark-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 18 Dec"></picture></a><a href="https://github.com/rishichawda/remark-notes-plugin#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.light.svg"><img src="assets/shipped-2.light.svg#gh-light-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 18 Dec"></picture></a><br>
 <a href="https://github.com/rishichawda/sensei#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.dark.svg"><img src="assets/shipped-3.dark.svg#gh-dark-mode-only" width="838" align="top" alt="sensei Learn anything in Claude Code with a plan you approve first and a check you pass at every step. Looks facts up on the web before it teaches., pushed 10 Dec"></picture></a><a href="https://github.com/rishichawda/sensei#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.light.svg"><img src="assets/shipped-3.light.svg#gh-light-mode-only" width="838" align="top" alt="sensei Learn anything in Claude Code with a plan you approve first and a check you pass at every step. Looks facts up on the web before it teaches., pushed 10 Dec"></picture></a></p>
 <!-- auto:shipped:end -->
@@ -76,7 +72,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:fc600a493626 -->
+<!-- v:e0c94bb7abd4 -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -95,8 +91,8 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>Experience is the name everyone gives to their mistakes.</em><br>
-<sub>Oscar Wilde</sub></p>
+<p><em>The programmer has to be able to think in terms of conceptual hierarchies that are much deeper than a single mind ever needed to face before.</em><br>
+<sub>Edsger Dijkstra, On the Cruelty of Really Teaching Computing Science, 1988</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -106,7 +102,7 @@ std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language 
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 18 Dec 2026, 15:56 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 19 Dec 2026, 04:31 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
