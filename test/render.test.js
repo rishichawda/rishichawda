@@ -6,7 +6,7 @@ import { renderBanner } from '../src/render/banner.js';
 import { renderMasthead } from '../src/render/masthead.js';
 import { renderListRow, renderShippedRow } from '../src/render/rows.js';
 import { renderAsk, renderPoke } from '../src/render/panels.js';
-import { renderTiles } from '../src/render/tiles.js';
+import { TILES, renderTile } from '../src/render/tiles.js';
 import { renderCard } from '../src/render/card.js';
 import { renderPill } from '../src/render/pill.js';
 
@@ -35,7 +35,7 @@ function allOutputs() {
     longShippedRow: renderShippedRow({ name: 'repo-name', description: 'word '.repeat(200), meta: 'pushed 18 Dec' }),
     poke: renderPoke(pokeProps),
     ask: renderAsk(askProps),
-    tiles: renderTiles(counts),
+    ...Object.fromEntries(TILES.map(([key]) => [`tile-${key}`, renderTile(counts, key)])),
     card: renderCard(article),
     longCard: renderCard({
       title: 'x'.repeat(500),
@@ -153,13 +153,24 @@ test('renderCard date prints 10 DEC for 2026-12-10T00:00:00.000Z in UTC', () => 
   assert.ok(late.includes('NEWEST ARTICLE, 10 DEC'));
 });
 
-test('renderTiles formats 7209 as 7,209 with the four labels', () => {
-  const { light, dark } = renderTiles(counts);
-  for (const svg of [light, dark]) {
-    assert.ok(svg.includes('>7,209<'));
-    for (const label of ['essays on rishikc.com', 'books on the shelf', 'photo galleries', 'contributions on GitHub']) {
+test('renderTile formats 7209 as 7,209 and carries its own label', () => {
+  for (const [key, label] of TILES) {
+    const { light, dark } = renderTile(counts, key);
+    for (const svg of [light, dark]) {
       assert.ok(svg.includes(label), label);
+      assert.equal(svg.includes('>7,209<'), key === 'contributions');
     }
+  }
+});
+
+test('the tiles tile the column exactly: widths add up, each carries the gap to its right and below', () => {
+  const size = (svg) => ({ w: +/ width="(\d+)"/.exec(svg)[1], h: +/ height="(\d+)"/.exec(svg)[1] });
+  for (const width of [838, 560, 340]) {
+    const sizes = TILES.map(([key]) => size(renderTile(counts, key, width).dark));
+    const cols = width < 700 ? 2 : 4;
+    const rowWidth = sizes.slice(0, cols).reduce((sum, s) => sum + s.w, 0);
+    assert.equal(rowWidth, width, `first row at ${width}`);
+    assert.equal(sizes.reduce((sum, s, i) => sum + (i % cols === 0 ? s.h : 0), 0), cols === 2 ? 77 * 2 + 10 : 77);
   }
 });
 

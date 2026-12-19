@@ -116,18 +116,9 @@
       "href": "https://rishikc.com/contact/"
     }
   },
-  "tileLinks": [
-    {
-      "label": "Essays",
-      "href": "https://rishikc.com/articles/"
-    },
-    {
-      "label": "Library",
-      "href": "https://rishikc.com/library/"
-    },
-    {
-      "label": "Gallery",
-      "href": "https://rishikc.com/gallery/"
-    }
-  ]
+  "tileLinks": {
+    "essays": "https://rishikc.com/articles/",
+    "books": "https://rishikc.com/library/",
+    "galleries": "https://rishikc.com/gallery/"
+  }
 }

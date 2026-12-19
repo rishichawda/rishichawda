@@ -17,7 +17,7 @@ import { loadState, validateState } from './state.js';
 import { esc } from './render/escape.js';
 import { renderBanner } from './render/banner.js';
 import { renderMasthead } from './render/masthead.js';
-import { renderTiles } from './render/tiles.js';
+import { TILES, renderTile } from './render/tiles.js';
 import { renderCard } from './render/card.js';
 import { renderPill } from './render/pill.js';
 import { renderLinkPill } from './render/linkpill.js';
@@ -102,14 +102,16 @@ function heightOf(svg) {
 // and are aligned to the middle of the line; `top` images are stacked in rows.
 // `sources` swaps in another image for a screen width: [{ media, name }], first match wins.
 // The img keeps its own size attributes; a source only changes which file is drawn.
-function themed(name, svgs, { inline = false, top = false, href = null, sources = [] } = {}) {
+function themed(name, svgs, { inline = false, top = false, href = null, sources = [], intrinsic = false } = {}) {
   // `absmiddle` centers an inline pill on the heading text; `middle` leaves it
   // about 7px low. GitHub keeps both, and `top` for stacked rows.
   const align = inline ? ' align="absmiddle"' : top ? ' align="top"' : '';
   // An image in a picture carries no height: the height attribute would stay fixed when the
   // column is narrower than the width, and the other file in the picture has its own height.
   const height = sources.length > 0 ? '' : ` height="${heightOf(svgs.light)}"`;
-  const size = `width="${widthOf(svgs.light)}"${height}${align}`;
+  // `intrinsic` leaves the size to the file shown: the width of the wide file would stay on the
+  // image when a narrower layout's file is picked, and pieces that sit side by side must not scale.
+  const size = `${intrinsic ? '' : `width="${widthOf(svgs.light)}"${height}`}${align}`.trim();
   return ['dark', 'light'].map((theme) => {
     const fragment = `#gh-${theme}-mode-only`;
     const img = `<img src="assets/${name}.${theme}.svg${fragment}" ${size} alt="${altOf(svgs[theme])}">`;
@@ -281,27 +283,22 @@ async function loadIndex(doFetch) {
   return parseIndex(json);
 }
 
-// Real text links under the fact tiles: a click on text inside an SVG shown
-// through <img> does not follow the SVG's own links, so the tiles cannot link.
-function tileLinks() {
-  const items = copy.tileLinks.map((l) => {
-    const href = httpsUrl(l.href);
-    if (!href) throw new Error('data link must be https');
-    return `<a href="${esc(href)}">${text(l.label)}</a>`;
-  });
-  return `<p>${items.join(' · ')}</p>`;
-}
-
+// Each tile is its own image so it can link to the page it counts (data/readme.json
+// `tileLinks`, by tile key; a tile without one is not linked). The images sit in one line
+// with no space between them and wrap by themselves into the two-by-two layout.
 async function tilesSection(indexPromise, doFetch, now) {
   const [index, contributions] = await Promise.all([indexPromise, fetchTotal(now, doFetch)]);
+  const counts = { ...index, contributions };
   const assets = {};
-  const tiles = responsive(assets, 'tiles', (width) => renderTiles({ ...index, contributions }, width));
+  const pieces = TILES.map(([key]) => {
+    const tile = responsive(assets, `tile-${key}`, (width) => renderTile(counts, key, width));
+    const raw = copy.tileLinks[key];
+    const href = raw ? httpsUrl(raw) : null;
+    if (raw && !href) throw new Error('data link must be https');
+    return themed(`tile-${key}`, tile.svgs, { top: true, href, sources: tile.sources, intrinsic: true });
+  });
   return {
-    body: [
-      `<!-- v:${hashOfAssets(assets)} -->`,
-      `<p>${themed('tiles', tiles.svgs, { sources: tiles.sources })}</p>`,
-      tileLinks(),
-    ].join('\n'),
+    body: [`<!-- v:${hashOfAssets(assets)} -->`, `<p>${pieces.join('')}</p>`].join('\n'),
     assets,
   };
 }

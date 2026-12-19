@@ -110,12 +110,8 @@ test('fills every auto block', async () => {
   const language = pickLanguage(NOW);
   assert.match(block(out.readme, 'language'), new RegExp('```' + language.fence + '\\n'));
   assert.ok(block(out.readme, 'language').includes(loadSnippet(language.id).trimEnd()));
-  assert.match(out.assets['tiles.dark.svg'], /3,531/);
-  const tileLinks = block(out.readme, 'tiles');
-  for (const [label, path] of [['Essays', 'articles'], ['Library', 'library'], ['Gallery', 'gallery']]) {
-    assert.ok(tileLinks.includes(`<a href="https://rishikc.com/${path}/">${label}</a>`), `${label} link under the tiles`);
-  }
-  for (const name of ['banner', 'masthead', 'tiles', 'card', 'language', 'link-website', 'ask', 'label-auto', 'label-quote', 'writing-1', 'shipped-1', 'poke', 'snake', 'connect4-edge', 'connect4-col-1', 'connect4-col-7', 'connect4-text']) {
+  assert.match(out.assets['tile-contributions.dark.svg'], /3,531/);
+  for (const name of ['banner', 'masthead', 'tile-essays', 'tile-books', 'tile-galleries', 'tile-contributions', 'card', 'language', 'link-website', 'ask', 'label-auto', 'label-quote', 'writing-1', 'shipped-1', 'poke', 'snake', 'connect4-edge', 'connect4-col-1', 'connect4-col-7', 'connect4-text']) {
     for (const theme of ['light', 'dark']) {
       const key = `${name}.${theme}.svg`;
       assert.ok(out.assets[key]?.startsWith('<svg'), `${key} produced`);
@@ -159,7 +155,7 @@ test('a garbage feed or index body changes nothing', async () => {
   });
   assert.equal(second.readme, first.readme);
   assert.equal(second.changed, false);
-  assert.equal(second.assets['tiles.dark.svg'], undefined);
+  assert.equal(second.assets['tile-essays.dark.svg'], undefined);
 });
 
 test('changed is false when nothing differs', async () => {
@@ -180,7 +176,7 @@ test('per-section atomicity: contributions failure leaves tiles unchanged while 
     readme: first.readme,
   });
   assert.equal(block(second.readme, 'tiles'), block(first.readme, 'tiles'));
-  assert.equal(second.assets['tiles.dark.svg'], undefined);
+  assert.equal(second.assets['tile-essays.dark.svg'], undefined);
   assert.match(block(second.readme, 'writing'), /Renamed synthetic essay/);
   assert.equal(second.changed, true);
 });
@@ -329,7 +325,7 @@ test('every img width in the README matches its asset', async () => {
 
 test('each block is drawn again for every screen width, and every source file is in the build', async () => {
   const out = await run();
-  const names = ['banner', 'masthead', 'tiles', 'card', 'writing-1', 'shipped-1', 'poke', 'ask'];
+  const names = ['banner', 'masthead', 'tile-essays', 'tile-books', 'tile-galleries', 'tile-contributions', 'card', 'writing-1', 'shipped-1', 'poke', 'ask'];
   assert.deepEqual(config.layouts.map((l) => l.id), ['phone', 'mid']);
   for (const name of names) {
     for (const theme of ['dark', 'light']) {
@@ -338,6 +334,8 @@ test('each block is drawn again for every screen width, and every source file is
       sources.forEach(([, media, id]) => {
         const layout = config.layouts.find((l) => l.id === id);
         assert.equal(media, layout.media, `${name}-${id} media`);
+        // A tile is one of four (or two) images that together fill the layout width: render.test.js checks the sum.
+        if (name.startsWith('tile-')) return;
         assert.equal(/<svg[^>]* width="(\d+)"/.exec(out.assets[`${name}-${id}.${theme}.svg`])?.[1], String(layout.width), `${name}-${id} is drawn at its layout's width`);
       });
     }
@@ -588,5 +586,20 @@ test('the build reads only public pages: no request carries credentials', async 
 
 test('the contribution tile counts every year the public pages show', async () => {
   const out = await run();
-  assert.match(out.assets['tiles.dark.svg'], /3,531/);
+  assert.match(out.assets['tile-contributions.dark.svg'], /3,531/);
+});
+
+test('each fact tile is its own image in one line, linked to its page except the contributions tile', async () => {
+  const out = await run();
+  const tiles = block(out.readme, 'tiles');
+  assert.equal((tiles.match(/<p>/g) ?? []).length, 1);
+  assert.ok(!/<\/a>\s+<a|<\/a>\s+<img|<br>/.test(tiles), 'no space or break between the tiles');
+  for (const [key, page] of [['essays', 'articles'], ['books', 'library'], ['galleries', 'gallery']]) {
+    for (const theme of ['dark', 'light']) {
+      const link = new RegExp(`<a href="https://rishikc\\.com/${page}/#gh-${theme}-mode-only"><picture>(?:<source [^>]*>)+<img src="assets/tile-${key}\\.${theme}\\.svg#gh-${theme}-mode-only"`);
+      assert.match(tiles, link, `${key} ${theme} links to ${page}`);
+    }
+  }
+  assert.ok(!/<img [^>]*tile-[^>]*(?:width|height)=/.test(tiles), 'a tile has no width or height: the layout file shown sets its size');
+  assert.ok(!/<a href="https:\/\/rishikc[^"]*"><picture>(?:<source [^>]*>)+<img src="assets\/tile-contributions/.test(tiles), 'contributions tile is not linked to the site');
 });
