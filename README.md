@@ -18,28 +18,32 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:c36b6c1693aa -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="161" height="22" align="top" alt="Today&#39;s language: Swift"><img src="assets/language.light.svg#gh-light-mode-only" width="161" height="22" align="top" alt="Today&#39;s language: Swift"></p>
+<!-- v:0d168733d4cc -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="194" height="22" align="top" alt="Today&#39;s language: TypeScript"><img src="assets/language.light.svg#gh-light-mode-only" width="194" height="22" align="top" alt="Today&#39;s language: TypeScript"></p>
 
-```swift
-protocol Person {
-    func doing(hour: Int) -> String
-    func favoriteLanguage() -> String?
-    func opinionOf(language: String) -> String
+```typescript
+interface Person {
+  doing(hour: number): string;
+  favoriteLanguage(): string | null;
+  opinionOf(language: string): string;
 }
 
-struct Rishi: Person {
-    func doing(hour: Int) -> String {
-        if hour < 18 { return "Chef Infra and Chef Courier" }
-        return "photography, cooking, reading, hiking"
-    }
-    func favoriteLanguage() -> String? { nil }
-    func opinionOf(language: String) -> String { "strong" }
+class Rishi implements Person {
+  doing(hour: number): string {
+    if (hour < 18) return "Chef Infra and Chef Courier";
+    return "photography, cooking, reading, hiking";
+  }
+  favoriteLanguage(): string | null {
+    return null;
+  }
+  opinionOf(language: string): string {
+    return "strong";
+  }
 }
 
-func newPerson(favoriteLanguage: String? = nil) -> Person {
-    precondition(favoriteLanguage == nil, "favorite language rejected: strong opinions about all of them")
-    return Rishi()
+function newPerson(favoriteLanguage: string | null = null): Person {
+  if (favoriteLanguage !== null) throw new Error("favorite language rejected: strong opinions about all of them");
+  return new Rishi();
 }
 ```
 <!-- auto:language:end -->
@@ -72,7 +76,7 @@ func newPerson(favoriteLanguage: String? = nil) -> Person {
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:e0c94bb7abd4 -->
+<!-- v:32e52754fe0d -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -91,8 +95,8 @@ func newPerson(favoriteLanguage: String? = nil) -> Person {
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>The programmer has to be able to think in terms of conceptual hierarchies that are much deeper than a single mind ever needed to face before.</em><br>
-<sub>Edsger Dijkstra, On the Cruelty of Really Teaching Computing Science, 1988</sub></p>
+<p><em>Remember that wherever your heart is, there you will find your treasure.</em><br>
+<sub>Paulo Coelho, The Alchemist</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -102,7 +106,7 @@ func newPerson(favoriteLanguage: String? = nil) -> Person {
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 19 Dec 2026, 10:46 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 20 Dec 2026, 10:50 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
