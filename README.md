@@ -13,39 +13,38 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:83b832631dd9 -->
-<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,648 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,648 contributions on GitHub"></picture></a></p>
+<!-- v:efb65965ce03 -->
+<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,650 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,650 contributions on GitHub"></picture></a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:b2b99515e816 -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="158" height="22" align="top" alt="Today&#39;s language: Java"><img src="assets/language.light.svg#gh-light-mode-only" width="158" height="22" align="top" alt="Today&#39;s language: Java"></p>
+<!-- v:4a49ec2c4626 -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="144" height="22" align="top" alt="Today&#39;s language: C#"><img src="assets/language.light.svg#gh-light-mode-only" width="144" height="22" align="top" alt="Today&#39;s language: C#"></p>
 
-```java
-import java.util.Optional;
-
-interface Person {
-    String doing(int hour);
-    Optional<String> favoriteLanguage();
-    String opinionOf(String language);
+```csharp
+interface IPerson
+{
+    string Doing(int hour);
+    string? FavoriteLanguage();
+    string OpinionOf(string language);
 }
 
-class Rishi implements Person {
-    public String doing(int hour) {
+class Rishi : IPerson
+{
+    public string Doing(int hour)
+    {
         if (hour < 18) return "Chef Infra and Chef Courier";
         return "photography, cooking, reading, hiking";
     }
-    public Optional<String> favoriteLanguage() {
-        return Optional.empty();
-    }
-    public String opinionOf(String language) {
-        return "strong";
-    }
+    public string? FavoriteLanguage() => null;
+    public string OpinionOf(string language) => "strong";
 }
 
-class People {
-    static Person newPerson(Optional<String> favoriteLanguage) {
-        if (favoriteLanguage.isPresent()) throw new IllegalArgumentException("favorite language rejected: strong opinions about all of them");
+static class People
+{
+    public static IPerson NewPerson(string? favoriteLanguage = null)
+    {
+        if (favoriteLanguage != null) throw new ArgumentException("favorite language rejected: strong opinions about all of them");
         return new Rishi();
     }
 }
@@ -80,7 +79,7 @@ class People {
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:c1610493aec4 -->
+<!-- v:5c9ed0d51b4f -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -99,8 +98,8 @@ class People {
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>We are each of us like our little blue planet, hung in black space, upheld by nothing but our mutual reassurances, our loving lies.</em><br>
-<sub>John Updike, Rabbit at Rest</sub></p>
+<p><em>The simple things are also the most extraordinary things, and only the wise can see them.</em><br>
+<sub>Paulo Coelho, The Alchemist</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -110,7 +109,7 @@ class People {
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 21 Dec 2026, 12:57 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 22 Dec 2026, 12:41 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
