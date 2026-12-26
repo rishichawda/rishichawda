@@ -13,55 +13,38 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:a905ba8df929 -->
-<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,978 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,978 contributions on GitHub"></picture></a></p>
+<!-- v:78e14885a868 -->
+<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10,988 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10,988 contributions on GitHub"></picture></a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:ca513d77c44d -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="285" height="22" align="top" alt="Today&#39;s language: ARM64 assembly (macOS)"><img src="assets/language.light.svg#gh-light-mode-only" width="285" height="22" align="top" alt="Today&#39;s language: ARM64 assembly (macOS)"></p>
+<!-- v:9c58c3ece5f4 -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="170" height="22" align="top" alt="Today&#39;s language: Python"><img src="assets/language.light.svg#gh-light-mode-only" width="170" height="22" align="top" alt="Today&#39;s language: Python"></p>
 
-```asm
-.section __TEXT,__cstring
-work:        .asciz "Chef Infra and Chef Courier"
-after_hours: .asciz "photography, cooking, reading, hiking"
-strong:      .asciz "strong"
+```python
+from typing import Optional, Protocol
 
-.text
-.globl _doing
-_doing:                       ; x0 = hour
-    cmp   w0, #18
-    adrp  x1, work@PAGE
-    add   x1, x1, work@PAGEOFF
-    adrp  x2, after_hours@PAGE
-    add   x2, x2, after_hours@PAGEOFF
-    csel  x0, x1, x2, lt
-    ret
+class Person(Protocol):
+    def doing(self, hour: int) -> str: ...
+    def favorite_language(self) -> Optional[str]: ...
+    def opinion_of(self, language: str) -> str: ...
 
-.globl _favorite_language
-_favorite_language:
-    mov   x0, #0
-    ret
+class Rishi:
+    def doing(self, hour: int) -> str:
+        if hour < 18:
+            return "Chef Infra and Chef Courier"
+        return "photography, cooking, reading, hiking"
 
-.globl _opinion_of
-_opinion_of:
-    adrp  x0, strong@PAGE
-    add   x0, x0, strong@PAGEOFF
-    ret
+    def favorite_language(self) -> Optional[str]:
+        return None
 
-.section __TEXT,__cstring
-rejected: .asciz "favorite language rejected: strong opinions about all of them"
+    def opinion_of(self, language: str) -> str:
+        return "strong"
 
-.text
-.globl _new_person
-_new_person:                  ; x0 = favorite language, or 0
-    cbnz  x0, reject
-    ret
-reject:
-    adrp  x0, rejected@PAGE
-    add   x0, x0, rejected@PAGEOFF
-    bl    _puts
-    b     _abort
+def new_person(favorite_language=None):
+    if favorite_language is not None:
+        raise ValueError("favorite language rejected: strong opinions about all of them")
+    return Rishi()
 ```
 <!-- auto:language:end -->
 
@@ -93,7 +76,7 @@ reject:
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:1c3a5ad9eab0 -->
+<!-- v:81cd75efe21a -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -112,8 +95,8 @@ reject:
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>We are what we repeatedly do. Excellence, then, is not an act, but a habit.</em><br>
-<sub>Will Durant, on Aristotle, The Story of Philosophy</sub></p>
+<p><em>What lies behind us and what lies before us are tiny matters compared to what lies within us.</em><br>
+<sub>Henry Stanley Haskins, Meditations in Wall Street</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -123,7 +106,7 @@ reject:
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 25 Dec 2026, 12:12 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 26 Dec 2026, 11:40 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
