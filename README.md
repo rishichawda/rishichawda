@@ -18,33 +18,37 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:9c58c3ece5f4 -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="170" height="22" align="top" alt="Today&#39;s language: Python"><img src="assets/language.light.svg#gh-light-mode-only" width="170" height="22" align="top" alt="Today&#39;s language: Python"></p>
+<!-- v:53d06f5d722d -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="158" height="22" align="top" alt="Today&#39;s language: Ruby"><img src="assets/language.light.svg#gh-light-mode-only" width="158" height="22" align="top" alt="Today&#39;s language: Ruby"></p>
 
-```python
-from typing import Optional, Protocol
+```ruby
+module Person
+  def doing(hour);            raise NotImplementedError; end
+  def favorite_language;      raise NotImplementedError; end
+  def opinion_of(language);   raise NotImplementedError; end
+end
 
-class Person(Protocol):
-    def doing(self, hour: int) -> str: ...
-    def favorite_language(self) -> Optional[str]: ...
-    def opinion_of(self, language: str) -> str: ...
+class Rishi
+  include Person
 
-class Rishi:
-    def doing(self, hour: int) -> str:
-        if hour < 18:
-            return "Chef Infra and Chef Courier"
-        return "photography, cooking, reading, hiking"
+  def doing(hour)
+    return "Chef Infra and Chef Courier" if hour < 18
+    "photography, cooking, reading, hiking"
+  end
 
-    def favorite_language(self) -> Optional[str]:
-        return None
+  def favorite_language
+    nil
+  end
 
-    def opinion_of(self, language: str) -> str:
-        return "strong"
+  def opinion_of(language)
+    "strong"
+  end
+end
 
-def new_person(favorite_language=None):
-    if favorite_language is not None:
-        raise ValueError("favorite language rejected: strong opinions about all of them")
-    return Rishi()
+def new_person(favorite_language = nil)
+  raise ArgumentError, "favorite language rejected: strong opinions about all of them" unless favorite_language.nil?
+  Rishi.new
+end
 ```
 <!-- auto:language:end -->
 
@@ -76,7 +80,7 @@ def new_person(favorite_language=None):
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:81cd75efe21a -->
+<!-- v:fc73d7ba2b8c -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -95,8 +99,8 @@ def new_person(favorite_language=None):
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>What lies behind us and what lies before us are tiny matters compared to what lies within us.</em><br>
-<sub>Henry Stanley Haskins, Meditations in Wall Street</sub></p>
+<p><em>Start with what is right rather than what is acceptable.</em><br>
+<sub>Peter Drucker</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -106,7 +110,7 @@ def new_person(favorite_language=None):
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 26 Dec 2026, 11:40 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 27 Dec 2026, 11:47 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
