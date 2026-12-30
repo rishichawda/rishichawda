@@ -13,36 +13,37 @@ Principal software engineer on the Chef team at Progress, building DevSecOps and
 <!-- auto:links:end -->
 
 <!-- auto:tiles:start -->
-<!-- v:81dcc1e2ccdc -->
-<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 11,009 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 11,009 contributions on GitHub"></picture></a></p>
+<!-- v:9a4c568c4f9c -->
+<p><a href="https://rishikc.com/articles/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.dark.svg"><img src="assets/tile-essays.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/articles/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-essays-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-essays-mid.light.svg"><img src="assets/tile-essays.light.svg#gh-light-mode-only" align="top" alt="At a glance: 40 essays on rishikc.com"></picture></a><a href="https://rishikc.com/library/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.dark.svg"><img src="assets/tile-books.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/library/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-books-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-books-mid.light.svg"><img src="assets/tile-books.light.svg#gh-light-mode-only" align="top" alt="At a glance: 69 books on the shelf"></picture></a><a href="https://rishikc.com/gallery/#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.dark.svg"><img src="assets/tile-galleries.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="https://rishikc.com/gallery/#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-galleries-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-galleries-mid.light.svg"><img src="assets/tile-galleries.light.svg#gh-light-mode-only" align="top" alt="At a glance: 10 photo galleries"></picture></a><a href="assets/tile-contributions.dark.svg#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.dark.svg"><img src="assets/tile-contributions.dark.svg#gh-dark-mode-only" align="top" alt="At a glance: 11,044 contributions on GitHub"></picture></a><a href="assets/tile-contributions.light.svg#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/tile-contributions-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/tile-contributions-mid.light.svg"><img src="assets/tile-contributions.light.svg#gh-light-mode-only" align="top" alt="At a glance: 11,044 contributions on GitHub"></picture></a></p>
 <!-- auto:tiles:end -->
 
 <!-- auto:language:start -->
-<!-- v:c91c2c292c4b -->
-<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="137" height="22" align="top" alt="Today&#39;s language: C"><img src="assets/language.light.svg#gh-light-mode-only" width="137" height="22" align="top" alt="Today&#39;s language: C"></p>
+<!-- v:a03b7f85bfc9 -->
+<p><img src="assets/language.dark.svg#gh-dark-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"><img src="assets/language.light.svg#gh-light-mode-only" width="151" height="22" align="top" alt="Today&#39;s language: C++"></p>
 
-```c
-typedef struct Person {
-    const char *(*doing)(int hour);
-    const char *(*favorite_language)(void);
-    const char *(*opinion_of)(const char *language);
-} Person;
+```cpp
+#include <optional>
+#include <string>
 
-static const char *doing(int hour) {
-    if (hour < 18) return "Chef Infra and Chef Courier";
-    return "photography, cooking, reading, hiking";
-}
-static const char *favorite_language(void) { return NULL; }
-static const char *opinion_of(const char *language) { return "strong"; }
+struct Person {
+    virtual std::string doing(int hour) const = 0;
+    virtual std::optional<std::string> favorite_language() const = 0;
+    virtual std::string opinion_of(const std::string &language) const = 0;
+    virtual ~Person() = default;
+};
 
-static const Person rishi = { doing, favorite_language, opinion_of };
-
-const Person *new_person(const char *favorite_language) {
-    if (favorite_language != NULL) {
-        fputs("favorite language rejected: strong opinions about all of them\n", stderr);
-        abort();
+struct Rishi : Person {
+    std::string doing(int hour) const override {
+        if (hour < 18) return "Chef Infra and Chef Courier";
+        return "photography, cooking, reading, hiking";
     }
-    return &rishi;
+    std::optional<std::string> favorite_language() const override { return std::nullopt; }
+    std::string opinion_of(const std::string &) const override { return "strong"; }
+};
+
+std::unique_ptr<Person> new_person(std::optional<std::string> favorite_language = std::nullopt) {
+    if (favorite_language) throw std::invalid_argument("favorite language rejected: strong opinions about all of them");
+    return std::make_unique<Rishi>();
 }
 ```
 <!-- auto:language:end -->
@@ -64,10 +65,10 @@ const Person *new_person(const char *favorite_language) {
 <!-- auto:heading-shipped:end -->
 
 <!-- auto:shipped:start -->
-<!-- v:9180969f50d9 -->
-<p><a href="https://github.com/rishichawda/remark-notes-plugin#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.dark.svg"><img src="assets/shipped-1.dark.svg#gh-dark-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 28 Dec"></picture></a><a href="https://github.com/rishichawda/remark-notes-plugin#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.light.svg"><img src="assets/shipped-1.light.svg#gh-light-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 28 Dec"></picture></a><br>
-<a href="https://github.com/rishichawda/rishikc.com#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.dark.svg"><img src="assets/shipped-2.dark.svg#gh-dark-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 28 Dec"></picture></a><a href="https://github.com/rishichawda/rishikc.com#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.light.svg"><img src="assets/shipped-2.light.svg#gh-light-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 28 Dec"></picture></a><br>
-<a href="https://github.com/rishichawda/figuratively#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.dark.svg"><img src="assets/shipped-3.dark.svg#gh-dark-mode-only" width="838" align="top" alt="figuratively A skill that lets an AI agent draw figures: computed spacing, motion and annotation. Export to GIF and MP4., pushed 25 Dec"></picture></a><a href="https://github.com/rishichawda/figuratively#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.light.svg"><img src="assets/shipped-3.light.svg#gh-light-mode-only" width="838" align="top" alt="figuratively A skill that lets an AI agent draw figures: computed spacing, motion and annotation. Export to GIF and MP4., pushed 25 Dec"></picture></a></p>
+<!-- v:e5bc25c81a8c -->
+<p><a href="https://github.com/rishichawda/figuratively#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.dark.svg"><img src="assets/shipped-1.dark.svg#gh-dark-mode-only" width="838" align="top" alt="figuratively A skill that lets an AI agent draw figures: computed spacing, motion and annotation. Export to GIF and MP4., pushed 30 Dec"></picture></a><a href="https://github.com/rishichawda/figuratively#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-1-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-1-mid.light.svg"><img src="assets/shipped-1.light.svg#gh-light-mode-only" width="838" align="top" alt="figuratively A skill that lets an AI agent draw figures: computed spacing, motion and annotation. Export to GIF and MP4., pushed 30 Dec"></picture></a><br>
+<a href="https://github.com/rishichawda/remark-notes-plugin#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.dark.svg"><img src="assets/shipped-2.dark.svg#gh-dark-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 30 Dec"></picture></a><a href="https://github.com/rishichawda/remark-notes-plugin#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-2-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-2-mid.light.svg"><img src="assets/shipped-2.light.svg#gh-light-mode-only" width="838" align="top" alt="remark-notes-plugin A remark plugin that turns markdown blockquotes into styled note callouts, with a custom title, six types, light and dark themes and ten looks., pushed 30 Dec"></picture></a><br>
+<a href="https://github.com/rishichawda/rishikc.com#gh-dark-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.dark.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.dark.svg"><img src="assets/shipped-3.dark.svg#gh-dark-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 30 Dec"></picture></a><a href="https://github.com/rishichawda/rishikc.com#gh-light-mode-only"><picture><source media="(max-width: 495px), (min-width: 768px) and (max-width: 795px)" srcset="assets/shipped-3-phone.light.svg"><source media="(max-width: 1163px)" srcset="assets/shipped-3-mid.light.svg"><img src="assets/shipped-3.light.svg#gh-light-mode-only" width="838" align="top" alt="rishikc.com Personal website and blog., pushed 30 Dec"></picture></a></p>
 <!-- auto:shipped:end -->
 
 <!-- auto:heading-snake:start -->
@@ -75,7 +76,7 @@ const Person *new_person(const char *favorite_language) {
 <!-- auto:heading-snake:end -->
 
 <!-- auto:snake:start -->
-<!-- v:6c239175db1d -->
+<!-- v:665a50af5268 -->
 <p><img src="assets/snake.dark.svg#gh-dark-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"><img src="assets/snake.light.svg#gh-light-mode-only" width="838" height="133" alt="Contribution squares for the last year, with a snake"></p>
 <!-- auto:snake:end -->
 
@@ -94,8 +95,8 @@ const Person *new_person(const char *favorite_language) {
 <!-- auto:heading-quote:end -->
 
 <!-- auto:quote:start -->
-<p><em>By believing passionately in something that still does not exist, we create it. The nonexistent is whatever we have not sufficiently desired.</em><br>
-<sub>Nikos Kazantzakis, Report to Greco</sub></p>
+<p><em>He who has a why to live can bear almost any how.</em><br>
+<sub>Friedrich Nietzsche</sub></p>
 <!-- auto:quote:end -->
 
 <!-- auto:ask:start -->
@@ -105,7 +106,7 @@ const Person *new_person(const char *favorite_language) {
 ---
 
 <!-- auto:refreshed:start -->
-<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 29 Dec 2026, 13:30 UTC.</sub></p>
+<p><sub>A scheduled workflow refreshes the sections with a daily label. Last refreshed: 30 Dec 2026, 12:49 UTC.</sub></p>
 <!-- auto:refreshed:end -->
 <!-- auto:static:start -->
 <!-- v:80c537e02d0b -->
